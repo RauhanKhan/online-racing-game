@@ -1,0 +1,2777 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RAUHAN RACING WORLD | Feel The Speed, Rule The Road</title>
+  <meta name="description" content="Play free 3D online supercar and superbike racing games directly in your browser at RAUHAN RACING WORLD. No downloads required." />
+  <meta name="keywords" content="3D racing games, online car games, superbike racing, asphalt style games, WebGL racing, Rauhan Racing World" />
+  
+  <!-- Google Fonts: Orbitron, Rajdhani, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Three.js for Real 3D WebGL Racing Engine & Hero 3D Scene -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            orbitron: ['Orbitron', 'sans-serif'],
+            rajdhani: ['Rajdhani', 'sans-serif'],
+            inter: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            void: '#050508',
+            obsidian: '#0b0c14',
+            neonBlue: '#00f3ff',
+            neonRed: '#ff003c',
+            neonPurple: '#bc13fe',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --neon-blue: #00f3ff;
+      --neon-red: #ff003c;
+      --neon-purple: #bc13fe;
+    }
+
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: #bc13fe #0b0c14;
+    }
+
+    body {
+      background-color: #050508;
+      color: #f3f4f6;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0c14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #00f3ff, #bc13fe);
+      border-radius: 9999px;
+    }
+
+    /* Glassmorphism & Neon Borders */
+    .glass-panel {
+      background: rgba(13, 15, 26, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .neon-border-blue {
+      border: 1px solid rgba(0, 243, 255, 0.4);
+      box-shadow: 0 0 20px rgba(0, 243, 255, 0.15);
+    }
+
+    .neon-border-red {
+      border: 1px solid rgba(255, 0, 60, 0.45);
+      box-shadow: 0 0 20px rgba(255, 0, 60, 0.18);
+    }
+
+    .neon-border-purple {
+      border: 1px solid rgba(188, 19, 254, 0.45);
+      box-shadow: 0 0 20px rgba(188, 19, 254, 0.18);
+    }
+
+    .text-glow-blue {
+      text-shadow: 0 0 12px rgba(0, 243, 255, 0.75);
+    }
+    .text-glow-red {
+      text-shadow: 0 0 12px rgba(255, 0, 60, 0.75);
+    }
+    .text-glow-purple {
+      text-shadow: 0 0 12px rgba(188, 19, 254, 0.75);
+    }
+
+    /* Game Card Hover Effects */
+    .game-card {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .game-card:hover {
+      transform: translateY(-6px) scale(1.015);
+      border-color: rgba(0, 243, 255, 0.6);
+      box-shadow: 0 14px 35px -8px rgba(0, 243, 255, 0.25), 0 0 15px rgba(188, 19, 254, 0.2);
+    }
+
+    /* Animated Cyber Grid Background */
+    .cyber-grid {
+      background-image: 
+        linear-gradient(to right, rgba(0, 243, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(188, 19, 254, 0.05) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    /* Pulse Speed Line Animation */
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.7; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.03); }
+    }
+    .animate-pulse-glow {
+      animation: pulseGlow 3s infinite ease-in-out;
+    }
+
+    /* Canvas Sizing */
+    #hero-3d-canvas, #game-3d-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Touch Control Buttons */
+    .touch-btn {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .touch-btn:active, .touch-btn.active {
+      transform: scale(0.92);
+      filter: brightness(1.35);
+    }
+  </style>
+</head>
+<body class="bg-void text-gray-100 cyber-grid min-h-screen flex flex-col selection:bg-neonBlue selection:text-black">
+
+  <!-- TOAST NOTIFICATION CONTAINER (No alert() used anywhere) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+      
+      <!-- Brand Logo -->
+      <a href="#top" onclick="resetFilters()" class="flex items-center gap-3 group shrink-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-neonBlue via-neonPurple to-neonRed p-[2px] shadow-lg shadow-neonBlue/25 group-hover:rotate-6 transition-transform">
+          <div class="w-full h-full bg-void rounded-[10px] flex items-center justify-center">
+            <i class="fa-solid fa-gauge-high text-neonBlue text-lg sm:text-xl"></i>
+          </div>
+        </div>
+        <div>
+          <span class="font-orbitron font-black text-base sm:text-xl tracking-wider bg-gradient-to-r from-white via-neonBlue to-neonPurple bg-clip-text text-transparent block leading-none">
+            RAUHAN
+          </span>
+          <span class="font-rajdhani font-bold text-[10px] sm:text-xs tracking-[0.28em] text-neonRed block mt-0.5">
+            RACING WORLD
+          </span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <nav class="hidden lg:flex items-center gap-6 font-rajdhani font-bold text-base tracking-wider uppercase">
+        <a href="#featured-section" class="text-gray-300 hover:text-neonBlue transition-colors">Featured</a>
+        <a href="#asphalt-section" class="text-gray-300 hover:text-neonBlue transition-colors">Asphalt-Style</a>
+        <a href="#cars-section" class="text-gray-300 hover:text-neonPurple transition-colors">Sports Cars</a>
+        <a href="#bikes-section" class="text-gray-300 hover:text-neonRed transition-colors">Superbikes</a>
+      </nav>
+
+      <!-- Right Action Buttons -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Quick Search Trigger on Mobile -->
+        <button onclick="focusSearch()" class="md:hidden p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-neonBlue border border-white/10" aria-label="Search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+
+        <!-- Favorites Counter Button -->
+        <button onclick="filterBySpecial('favorites')" class="relative p-2.5 sm:px-3.5 sm:py-2 rounded-xl bg-white/5 hover:bg-neonRed/20 border border-white/10 hover:border-neonRed/50 transition-all flex items-center gap-2 text-sm font-rajdhani font-bold">
+          <i class="fa-solid fa-heart text-neonRed"></i>
+          <span class="hidden sm:inline">Favorites</span>
+          <span id="nav-fav-count" class="px-1.5 py-0.2 bg-neonRed/20 text-neonRed rounded-md text-xs">0</span>
+        </button>
+
+        <!-- User Dashboard Button -->
+        <button onclick="openUserModal()" class="p-2.5 sm:px-4 sm:py-2 rounded-xl bg-gradient-to-r from-neonBlue/20 to-neonPurple/20 hover:from-neonBlue/30 hover:to-neonPurple/30 border border-neonBlue/40 transition-all flex items-center gap-2 text-sm font-rajdhani font-bold">
+          <i class="fa-solid fa-user-astronaut text-neonBlue"></i>
+          <span id="nav-username" class="hidden sm:inline">Racer Profile</span>
+        </button>
+
+        <!-- Admin Panel Button -->
+        <button onclick="openAdminModal()" class="p-2.5 sm:px-3.5 sm:py-2 rounded-xl bg-white/5 hover:bg-neonPurple/20 border border-white/10 hover:border-neonPurple/50 transition-all flex items-center gap-2 text-sm font-rajdhani font-bold text-gray-300 hover:text-white" title="Owner Admin Dashboard">
+          <i class="fa-solid fa-shield-halved text-neonPurple"></i>
+          <span class="hidden xl:inline">Admin</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION WITH LIVE 3D WEBGL SHOWCASE -->
+  <section id="top" class="relative min-h-[540px] lg:min-h-[620px] flex items-center overflow-hidden border-b border-white/10">
+    <!-- Live 3D WebGL Background Canvas -->
+    <div class="absolute inset-0 z-0">
+      <canvas id="hero-3d-canvas"></canvas>
+      <!-- Gradient Overlays for Readability -->
+      <div class="absolute inset-0 bg-gradient-to-r from-void via-void/80 to-transparent"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-void via-transparent to-void/60"></div>
+    </div>
+
+    <!-- Ambient Glow Orbs -->
+    <div class="absolute -top-24 -left-24 w-96 h-96 bg-neonBlue/20 rounded-full blur-[120px] pointer-events-none"></div>
+    <div class="absolute bottom-0 right-10 w-96 h-96 bg-neonRed/20 rounded-full blur-[130px] pointer-events-none"></div>
+
+    <!-- Hero Content -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 w-full">
+      <div class="max-w-2xl">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-neonBlue/10 border border-neonBlue/40 text-neonBlue font-rajdhani font-bold text-xs sm:text-sm tracking-widest uppercase mb-5">
+          <span class="w-2 h-2 rounded-full bg-neonBlue animate-ping"></span>
+          Instant Browser WebGL 3D Engine • No Downloads
+        </div>
+
+        <h1 class="font-orbitron font-black text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.1] uppercase">
+          <span class="text-white block">RAUHAN</span>
+          <span class="bg-gradient-to-r from-neonBlue via-neonPurple to-neonRed bg-clip-text text-transparent">
+            RACING WORLD
+          </span>
+        </h1>
+
+        <p class="mt-4 font-orbitron font-bold text-lg sm:text-2xl tracking-[0.16em] text-neonBlue text-glow-blue uppercase">
+          "FEEL THE SPEED, RULE THE ROAD"
+        </p>
+
+        <p class="mt-4 text-gray-300 text-sm sm:text-base leading-relaxed max-w-xl">
+          Experience high-octane 3D supercar street racing, nitro highway sprints, and superbike championships directly in your browser. Full keyboard & mobile touch controls built-in.
+        </p>
+
+        <!-- Hero CTA Buttons -->
+        <div class="mt-8 flex flex-wrap items-center gap-4">
+          <button onclick="launchFeaturedGame()" class="px-7 py-4 rounded-xl bg-gradient-to-r from-neonBlue via-cyan-400 to-neonPurple text-void font-orbitron font-black text-sm sm:text-base tracking-wider uppercase shadow-lg shadow-neonBlue/30 hover:shadow-neonBlue/60 hover:scale-105 transition-all flex items-center gap-3">
+            <i class="fa-solid fa-play text-lg"></i>
+            Play Now (3D Instant)
+          </button>
+
+          <a href="#garage-explorer" class="px-6 py-4 rounded-xl glass-panel hover:bg-white/10 border border-white/20 hover:border-neonRed/60 text-white font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase transition-all flex items-center gap-2.5">
+            <i class="fa-solid fa-car-burst text-neonRed"></i>
+            Explore Garage
+          </a>
+        </div>
+
+        <!-- Live Platform Metrics -->
+        <div class="mt-10 grid grid-cols-3 gap-4 max-w-lg pt-6 border-t border-white/10">
+          <div>
+            <div id="stat-playable-count" class="font-orbitron font-black text-xl sm:text-2xl text-white">18</div>
+            <div class="font-rajdhani text-xs sm:text-sm text-neonBlue uppercase tracking-wider font-semibold">Playable 3D Games</div>
+          </div>
+          <div>
+            <div class="font-orbitron font-black text-xl sm:text-2xl text-white">60 FPS</div>
+            <div class="font-rajdhani text-xs sm:text-sm text-neonPurple uppercase tracking-wider font-semibold">WebGL Performance</div>
+          </div>
+          <div>
+            <div id="stat-top-speed" class="font-orbitron font-black text-xl sm:text-2xl text-neonRed">420 KM/H</div>
+            <div class="font-rajdhani text-xs sm:text-sm text-gray-400 uppercase tracking-wider font-semibold">Hypercar Peak</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEARCH, CATEGORY TABS & FILTER BAR -->
+  <section id="garage-explorer" class="sticky top-16 sm:top-20 z-30 glass-panel border-b border-white/10 py-3.5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      
+      <!-- Category Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 no-scrollbar" id="category-tabs">
+        <button data-cat="all" onclick="setCategory('all')" class="cat-btn active shrink-0 px-4 py-2 rounded-xl font-rajdhani font-bold text-sm uppercase tracking-wider bg-neonBlue text-void shadow-md shadow-neonBlue/25 transition-all">
+          All Games
+        </button>
+        <button data-cat="asphalt" onclick="setCategory('asphalt')" class="cat-btn shrink-0 px-4 py-2 rounded-xl font-rajdhani font-bold text-sm uppercase tracking-wider bg-white/5 text-gray-300 hover:bg-white/10 border border-white/10 transition-all">
+          <i class="fa-solid fa-fire-flame-curved text-neonBlue mr-1.5"></i>Asphalt-Style
+        </button>
+        <button data-cat="cars" onclick="setCategory('cars')" class="cat-btn shrink-0 px-4 py-2 rounded-xl font-rajdhani font-bold text-sm uppercase tracking-wider bg-white/5 text-gray-300 hover:bg-white/10 border border-white/10 transition-all">
+          <i class="fa-solid fa-car-side text-neonPurple mr-1.5"></i>Sports Cars
+        </button>
+        <button data-cat="bikes" onclick="setCategory('bikes')" class="cat-btn shrink-0 px-4 py-2 rounded-xl font-rajdhani font-bold text-sm uppercase tracking-wider bg-white/5 text-gray-300 hover:bg-white/10 border border-white/10 transition-all">
+          <i class="fa-solid fa-motorcycle text-neonRed mr-1.5"></i>Sports Bikes
+        </button>
+        <button data-cat="recent" onclick="setCategory('recent')" class="cat-btn shrink-0 px-4 py-2 rounded-xl font-rajdhani font-bold text-sm uppercase tracking-wider bg-white/5 text-gray-300 hover:bg-white/10 border border-white/10 transition-all">
+          <i class="fa-solid fa-clock-rotate-left text-amber-400 mr-1.5"></i>Recently Played
+        </button>
+      </div>
+
+      <!-- Search & Sort Controls -->
+      <div class="flex items-center gap-2.5">
+        <div class="relative flex-1 md:w-64">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+          <input 
+            id="game-search-input" 
+            type="text" 
+            oninput="handleSearch(this.value)"
+            placeholder="Search cars, bikes, tracks..." 
+            class="w-full pl-9 pr-4 py-2 rounded-xl bg-obsidian border border-white/15 focus:border-neonBlue focus:outline-none text-sm text-white placeholder-gray-500"
+          />
+        </div>
+
+        <select id="sort-select" onchange="handleSort(this.value)" class="px-3 py-2 rounded-xl bg-obsidian border border-white/15 focus:border-neonPurple focus:outline-none text-sm font-rajdhani font-bold text-gray-200">
+          <option value="featured">Featured First</option>
+          <option value="popular">Most Popular</option>
+          <option value="latest">Latest Releases</option>
+          <option value="speed">Top Speed</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full space-y-16">
+
+    <!-- DYNAMIC FILTERED / SEARCH RESULTS VIEW (Shown when filtering/searching) -->
+    <section id="filtered-results-section" class="hidden space-y-6">
+      <div class="flex items-center justify-between border-b border-white/10 pb-4">
+        <div>
+          <h2 id="filtered-title" class="font-orbitron font-bold text-2xl sm:text-3xl text-white uppercase">Filtered Games</h2>
+          <p id="filtered-subtitle" class="text-sm text-gray-400 mt-1">Showing matching titles in Rauhan Racing World</p>
+        </div>
+        <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-orbitron uppercase text-neonBlue">
+          Reset Filters
+        </button>
+      </div>
+      <div id="filtered-games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+    </section>
+
+    <!-- DEFAULT SHOWCASE SECTIONS (Visible when Category = All & no search query) -->
+    <div id="showcase-sections" class="space-y-16">
+      
+      <!-- 1. FEATURED & POPULAR HIGHLIGHTS -->
+      <section id="featured-section" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-white/10 pb-4">
+          <div>
+            <div class="flex items-center gap-2 text-neonBlue font-rajdhani font-bold text-sm uppercase tracking-widest">
+              <i class="fa-solid fa-bolt"></i> Editor's Choice & Trending
+            </div>
+            <h2 class="font-orbitron font-black text-2xl sm:text-3xl text-white uppercase mt-1">
+              Featured & Popular Racing
+            </h2>
+          </div>
+          <span class="text-xs font-rajdhani uppercase tracking-widest text-gray-400">
+            Click any playable card to launch 3D WebGL engine
+          </span>
+        </div>
+        <div id="featured-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+      </section>
+
+      <!-- 2. ASPHALT-STYLE ARCADE NITRO RACING -->
+      <section id="asphalt-section" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-neonBlue/25 pb-4">
+          <div>
+            <div class="flex items-center gap-2 text-neonBlue font-rajdhani font-bold text-sm uppercase tracking-widest">
+              <i class="fa-solid fa-fire"></i> High-Speed Arcade Nitro & Drift
+            </div>
+            <h2 class="font-orbitron font-black text-2xl sm:text-3xl text-white uppercase mt-1">
+              Asphalt-Style Racing Arena
+            </h2>
+          </div>
+          <button onclick="setCategory('asphalt')" class="text-sm font-rajdhani font-bold text-neonBlue hover:underline uppercase tracking-wider">
+            View All Asphalt-Style <i class="fa-solid fa-arrow-right ml-1"></i>
+          </button>
+        </div>
+        <div id="asphalt-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </section>
+
+      <!-- 3. LUXURY & EXOTIC SPORTS CAR GARAGE -->
+      <section id="cars-section" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-neonPurple/25 pb-4">
+          <div>
+            <div class="flex items-center gap-2 text-neonPurple font-rajdhani font-bold text-sm uppercase tracking-widest">
+              <i class="fa-solid fa-trophy"></i> Exotic Hypercars, GT3 & Muscle Beasts
+            </div>
+            <h2 class="font-orbitron font-black text-2xl sm:text-3xl text-white uppercase mt-1">
+              Sports Car Racing Garage
+            </h2>
+          </div>
+          <button onclick="setCategory('cars')" class="text-sm font-rajdhani font-bold text-neonPurple hover:underline uppercase tracking-wider">
+            View All Sports Cars <i class="fa-solid fa-arrow-right ml-1"></i>
+          </button>
+        </div>
+        <div id="cars-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+      </section>
+
+      <!-- 4. SPORTS BIKE & MOTO GP CHAMPIONSHIP -->
+      <section id="bikes-section" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-neonRed/25 pb-4">
+          <div>
+            <div class="flex items-center gap-2 text-neonRed font-rajdhani font-bold text-sm uppercase tracking-widest">
+              <i class="fa-solid fa-motorcycle"></i> Two-Wheel Adrenaline & Lean Physics
+            </div>
+            <h2 class="font-orbitron font-black text-2xl sm:text-3xl text-white uppercase mt-1">
+              Sports Bike & Superbike Arena
+            </h2>
+          </div>
+          <button onclick="setCategory('bikes')" class="text-sm font-rajdhani font-bold text-neonRed hover:underline uppercase tracking-wider">
+            View All Superbikes <i class="fa-solid fa-arrow-right ml-1"></i>
+          </button>
+        </div>
+        <div id="bikes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="glass-panel border-t border-white/10 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div class="md:col-span-2 space-y-3">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-gauge-high text-neonBlue text-2xl"></i>
+            <span class="font-orbitron font-black text-xl tracking-wider text-white">RAUHAN RACING WORLD</span>
+          </div>
+          <p class="font-orbitron text-xs tracking-widest text-neonBlue uppercase">"FEEL THE SPEED, RULE THE ROAD"</p>
+          <p class="text-gray-400 text-sm max-w-md">
+            Next-generation browser WebGL racing platform. Play original 3D supercar and superbike arcade titles immediately with zero installations.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-orbitron font-bold text-sm text-white uppercase tracking-wider mb-3">Racing Divisions</h3>
+          <ul class="space-y-2 text-sm text-gray-400 font-rajdhani font-semibold">
+            <li><button onclick="setCategory('asphalt')" class="hover:text-neonBlue transition-colors">Asphalt-Style Nitro</button></li>
+            <li><button onclick="setCategory('cars')" class="hover:text-neonPurple transition-colors">Exotic Sports Cars</button></li>
+            <li><button onclick="setCategory('bikes')" class="hover:text-neonRed transition-colors">Superbike & MotoGP</button></li>
+            <li><button onclick="setCategory('recent')" class="hover:text-white transition-colors">Recently Played</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-orbitron font-bold text-sm text-white uppercase tracking-wider mb-3">Platform Controls</h3>
+          <ul class="space-y-2 text-sm text-gray-400 font-rajdhani font-semibold">
+            <li><button onclick="openUserModal()" class="hover:text-neonBlue transition-colors">Racer Dashboard & Stats</button></li>
+            <li><button onclick="openAdminModal()" class="hover:text-neonPurple transition-colors">Admin Control Center</button></li>
+            <li class="text-xs text-gray-500 pt-1">Controls: WASD / Arrows + Space Nitro</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
+        <p>© 2026 RAUHAN RACING WORLD. All Original WebGL Engine & Tracks Reserved.</p>
+        <p class="font-rajdhani uppercase tracking-wider text-gray-400">Powered by HTML5 WebGL & Three.js</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- 1. INTERACTIVE 3D WEBGL GAME PLAYER MODAL (THE CORE PLAYABLE ENGINE)  -->
+  <!-- ===================================================================== -->
+  <div id="game-player-modal" class="fixed inset-0 z-50 hidden bg-black/95 backdrop-blur-xl flex flex-col">
+    
+    <!-- Player Top Header Bar -->
+    <div class="h-14 sm:h-16 px-4 sm:px-6 bg-obsidian border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <span id="player-badge" class="px-2.5 py-1 rounded-md bg-neonBlue/20 text-neonBlue font-orbitron font-bold text-[10px] sm:text-xs uppercase shrink-0">
+          3D WEBGL
+        </span>
+        <h3 id="player-game-title" class="font-orbitron font-bold text-sm sm:text-lg text-white truncate">
+          Game Title
+        </h3>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Synth Engine Sound Toggle -->
+        <button id="audio-toggle-btn" onclick="toggleGameAudio()" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-rajdhani font-bold flex items-center gap-1.5 text-neonBlue" title="Toggle Engine Audio">
+          <i id="audio-icon" class="fa-solid fa-volume-high"></i>
+          <span class="hidden sm:inline">SFX ON</span>
+        </button>
+
+        <!-- Instructions Modal Toggle -->
+        <button onclick="toggleInstructionsOverlay()" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-rajdhani font-bold flex items-center gap-1.5 text-gray-200">
+          <i class="fa-solid fa-circle-info text-neonPurple"></i>
+          <span class="hidden sm:inline">Controls</span>
+        </button>
+
+        <!-- Fullscreen Toggle -->
+        <button onclick="togglePlayerFullscreen()" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-rajdhani font-bold flex items-center gap-1.5 text-gray-200" title="Fullscreen">
+          <i class="fa-solid fa-expand text-neonBlue"></i>
+          <span class="hidden sm:inline">Fullscreen</span>
+        </button>
+
+        <!-- Close Player -->
+        <button onclick="closeGamePlayer()" class="px-3.5 py-1.5 rounded-lg bg-neonRed/20 hover:bg-neonRed text-neonRed hover:text-white border border-neonRed/50 text-xs font-orbitron font-bold uppercase transition-all flex items-center gap-1.5">
+          <i class="fa-solid fa-xmark"></i>
+          <span>Exit</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main 3D Viewport Area -->
+    <div id="player-viewport-container" class="relative flex-1 w-full overflow-hidden bg-void select-none">
+      
+      <!-- Actual Three.js Playable 3D Game Canvas -->
+      <canvas id="game-3d-canvas"></canvas>
+
+      <!-- LIVE RACING HUD OVERLAY -->
+      <div id="game-hud" class="absolute inset-0 pointer-events-none p-4 sm:p-6 flex flex-col justify-between">
+        
+        <!-- Top HUD Row -->
+        <div class="flex items-start justify-between gap-4">
+          <!-- Score & Distance -->
+          <div class="glass-panel rounded-xl px-4 py-2.5 border-l-4 border-neonBlue">
+            <div class="text-[10px] font-rajdhani uppercase tracking-widest text-gray-400">Race Score</div>
+            <div id="hud-score" class="font-orbitron font-black text-xl sm:text-2xl text-white">0</div>
+            <div class="text-xs font-rajdhani text-neonBlue mt-0.5">
+              Distance: <span id="hud-distance" class="font-bold">0.0</span> km
+            </div>
+          </div>
+
+          <!-- Center Track / Nitro Status -->
+          <div class="hidden md:flex flex-col items-center glass-panel rounded-xl px-5 py-2 border border-white/10">
+            <span id="hud-track-name" class="font-orbitron font-bold text-xs text-neonPurple uppercase tracking-widest">NEON HIGHWAY</span>
+            <div class="flex items-center gap-2 mt-1.5">
+              <span class="text-[10px] font-orbitron text-neonBlue">NITRO</span>
+              <div class="w-40 h-2.5 bg-gray-900 rounded-full overflow-hidden border border-white/15">
+                <div id="hud-nitro-bar" class="h-full bg-gradient-to-r from-neonBlue via-neonPurple to-neonRed transition-all duration-75" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Speedometer & Gear -->
+          <div class="glass-panel rounded-xl px-4 py-2.5 border-r-4 border-neonRed text-right">
+            <div class="flex items-center justify-end gap-2">
+              <span id="hud-gear" class="px-2 py-0.5 rounded bg-neonRed/20 text-neonRed font-orbitron font-black text-xs">GEAR 1</span>
+              <span class="text-[10px] font-rajdhani uppercase tracking-widest text-gray-400">Speed</span>
+            </div>
+            <div class="font-orbitron font-black text-2xl sm:text-3xl text-white mt-0.5">
+              <span id="hud-speed">0</span> <span class="text-xs text-neonRed font-bold">KM/H</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Nitro Bar -->
+        <div class="md:hidden mx-auto glass-panel rounded-full px-4 py-1.5 flex items-center gap-2">
+          <span class="text-[10px] font-orbitron text-neonBlue font-bold">NOS</span>
+          <div class="w-28 h-2 bg-gray-900 rounded-full overflow-hidden">
+            <div id="hud-nitro-bar-mobile" class="h-full bg-gradient-to-r from-neonBlue to-neonRed" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <!-- Bottom Touch Controls for Mobile & Tablet (Also clickable with mouse) -->
+        <div class="flex items-end justify-between gap-4 pointer-events-auto pb-2 sm:pb-0">
+          <!-- Left / Right Steering -->
+          <div class="flex items-center gap-3">
+            <button id="touch-left" class="touch-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl glass-panel border border-neonBlue/40 flex items-center justify-center text-neonBlue text-2xl shadow-lg">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button id="touch-right" class="touch-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl glass-panel border border-neonBlue/40 flex items-center justify-center text-neonBlue text-2xl shadow-lg">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+
+          <!-- Center Desktop Hint -->
+          <div class="hidden lg:block glass-panel px-4 py-2 rounded-xl text-xs font-rajdhani text-gray-300 tracking-wider">
+            <span class="text-neonBlue font-bold">W / ↑</span> Accelerate • 
+            <span class="text-neonBlue font-bold">A D / ← →</span> Steer • 
+            <span class="text-neonRed font-bold">SPACE</span> Nitro Boost • 
+            <span class="text-neonPurple font-bold">S / ↓</span> Brake
+          </div>
+
+          <!-- Nitro, Brake & Accelerate -->
+          <div class="flex items-center gap-2.5 sm:gap-3">
+            <button id="touch-nitro" class="touch-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-neonPurple to-neonRed text-white font-orbitron font-black text-xs flex flex-col items-center justify-center shadow-lg shadow-neonRed/30 border border-white/20">
+              <i class="fa-solid fa-fire text-base mb-0.5"></i>
+              NOS
+            </button>
+            <button id="touch-brake" class="touch-btn w-12 h-14 sm:w-14 sm:h-16 rounded-2xl glass-panel border border-neonRed/50 text-neonRed font-orbitron font-bold text-xs flex flex-col items-center justify-center">
+              <i class="fa-solid fa-hand text-sm mb-0.5"></i>
+              BRK
+            </button>
+            <button id="touch-gas" class="touch-btn w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-t from-neonBlue/30 to-neonBlue/10 border-2 border-neonBlue text-neonBlue font-orbitron font-black text-xs flex flex-col items-center justify-center shadow-lg shadow-neonBlue/25">
+              <i class="fa-solid fa-gauge-high text-lg mb-0.5"></i>
+              GAS
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOADING SCREEN OVERLAY -->
+      <div id="game-loading-screen" class="absolute inset-0 z-20 bg-void flex flex-col items-center justify-center p-6 text-center">
+        <div class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-neonBlue via-neonPurple to-neonRed p-1 animate-spin mb-6">
+          <div class="w-full h-full bg-void rounded-xl flex items-center justify-center">
+            <i class="fa-solid fa-dharmachakra text-3xl text-neonBlue"></i>
+          </div>
+        </div>
+        <h3 id="loading-game-name" class="font-orbitron font-black text-2xl sm:text-3xl text-white uppercase tracking-wider">
+          INITIALIZING ENGINE...
+        </h3>
+        <p id="loading-tip" class="text-sm text-neonBlue font-rajdhani font-semibold mt-2 max-w-md">
+          Tip: Activate Nitro Boost on straightaways to hit maximum terminal velocity and double score multipliers!
+        </p>
+        <div class="w-full max-w-md h-3 bg-obsidian rounded-full overflow-hidden border border-white/15 mt-6">
+          <div id="loading-progress-bar" class="h-full bg-gradient-to-r from-neonBlue via-neonPurple to-neonRed transition-all duration-150" style="width: 0%"></div>
+        </div>
+        <div id="loading-percent" class="font-orbitron text-xs text-gray-400 mt-2">0%</div>
+      </div>
+
+      <!-- INSTRUCTIONS / PAUSE OVERLAY -->
+      <div id="game-instructions-overlay" class="hidden absolute inset-0 z-20 bg-void/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel neon-border-blue rounded-2xl max-w-lg w-full p-6 sm:p-8 space-y-5">
+          <div class="flex items-center justify-between">
+            <h4 class="font-orbitron font-black text-xl text-white uppercase">
+              <i class="fa-solid fa-gamepad text-neonBlue mr-2"></i>Driver Briefing
+            </h4>
+            <button onclick="toggleInstructionsOverlay()" class="text-gray-400 hover:text-white text-lg">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <p id="instruction-game-desc" class="text-sm text-gray-300 leading-relaxed"></p>
+
+          <div class="grid grid-cols-2 gap-3 text-xs font-rajdhani">
+            <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+              <span class="text-neonBlue font-bold block uppercase">Desktop Steering</span>
+              <span class="text-gray-300">W/A/S/D or Arrow Keys</span>
+            </div>
+            <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+              <span class="text-neonRed font-bold block uppercase">Nitro Overdrive</span>
+              <span class="text-gray-300">Hold SPACE or SHIFT</span>
+            </div>
+            <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+              <span class="text-neonPurple font-bold block uppercase">Mobile & Touch</span>
+              <span class="text-gray-300">On-Screen Pedals & Arrows</span>
+            </div>
+            <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+              <span class="text-amber-400 font-bold block uppercase">Objective</span>
+              <span class="text-gray-300">Dodge traffic, collect NOS orbs!</span>
+            </div>
+          </div>
+
+          <button onclick="toggleInstructionsOverlay()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-neonBlue to-neonPurple text-void font-orbitron font-black uppercase tracking-wider">
+            Resume Race
+          </button>
+        </div>
+      </div>
+
+      <!-- CRASH / RACE SUMMARY OVERLAY -->
+      <div id="game-gameover-overlay" class="hidden absolute inset-0 z-20 bg-void/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel neon-border-red rounded-2xl max-w-md w-full p-6 sm:p-8 text-center space-y-5">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-neonRed/20 border border-neonRed flex items-center justify-center text-neonRed text-3xl">
+            <i class="fa-solid fa-flag-checkered"></i>
+          </div>
+          <div>
+            <h4 class="font-orbitron font-black text-2xl text-white uppercase">Run Complete!</h4>
+            <p class="text-xs font-rajdhani uppercase tracking-widest text-neonRed mt-1">Telemetry Saved to Racer Profile</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 py-3 border-y border-white/10">
+            <div>
+              <div class="text-[10px] text-gray-400 uppercase font-rajdhani">Final Score</div>
+              <div id="end-score" class="font-orbitron font-black text-lg text-neonBlue">0</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-gray-400 uppercase font-rajdhani">Top Speed</div>
+              <div id="end-speed" class="font-orbitron font-black text-lg text-neonRed">0 KM/H</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-gray-400 uppercase font-rajdhani">Distance</div>
+              <div id="end-distance" class="font-orbitron font-black text-lg text-neonPurple">0.0 km</div>
+            </div>
+          </div>
+
+          <div class="flex gap-3">
+            <button onclick="restartCurrentGame()" class="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-neonBlue to-neonPurple text-void font-orbitron font-black text-sm uppercase">
+              <i class="fa-solid fa-rotate-right mr-1.5"></i>Race Again
+            </button>
+            <button onclick="closeGamePlayer()" class="px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-orbitron font-bold text-sm uppercase">
+              Garage
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. USER DASHBOARD & AUTHENTICATION MODAL                              -->
+  <!-- ===================================================================== -->
+  <div id="user-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel neon-border-blue rounded-2xl max-w-3xl w-full p-6 sm:p-8 my-auto space-y-6 relative">
+      <button onclick="closeUserModal()" class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 flex items-center justify-center text-gray-400 hover:text-white">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <!-- Auth View (When logged out) -->
+      <div id="user-auth-view" class="space-y-6">
+        <div class="text-center max-w-md mx-auto">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-neonBlue/15 border border-neonBlue flex items-center justify-center text-neonBlue text-2xl mb-3">
+            <i class="fa-solid fa-id-card-clip"></i>
+          </div>
+          <h3 class="font-orbitron font-black text-2xl text-white uppercase">Racer License Portal</h3>
+          <p class="text-sm text-gray-400 mt-1">Sign in or create a free profile to track your high scores, favorites, and racing history.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Login Form -->
+          <form onsubmit="handleUserLogin(event)" class="p-5 rounded-xl bg-obsidian border border-white/10 space-y-4">
+            <h4 class="font-orbitron font-bold text-sm text-neonBlue uppercase">Racer Login</h4>
+            <div>
+              <label class="block text-xs font-rajdhani uppercase text-gray-400 mb-1">Email or Racer Tag</label>
+              <input id="login-email" type="text" required placeholder="rauhan@racing.world" class="w-full px-3.5 py-2.5 rounded-xl bg-void border border-white/15 text-sm text-white focus:border-neonBlue focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-rajdhani uppercase text-gray-400 mb-1">Password</label>
+              <input id="login-pass" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-void border border-white/15 text-sm text-white focus:border-neonBlue focus:outline-none" />
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-neonBlue text-void font-orbitron font-black text-xs uppercase tracking-wider hover:brightness-110">
+              Sign In to Garage
+            </button>
+          </form>
+
+          <!-- Register Form -->
+          <form onsubmit="handleUserRegister(event)" class="p-5 rounded-xl bg-obsidian border border-white/10 space-y-4">
+            <h4 class="font-orbitron font-bold text-sm text-neonPurple uppercase">New Racer Registration</h4>
+            <div>
+              <label class="block text-xs font-rajdhani uppercase text-gray-400 mb-1">Racer Callsign</label>
+              <input id="reg-name" type="text" required placeholder="SpeedKing_99" class="w-full px-3.5 py-2.5 rounded-xl bg-void border border-white/15 text-sm text-white focus:border-neonPurple focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-rajdhani uppercase text-gray-400 mb-1">Email Address</label>
+              <input id="reg-email" type="email" required placeholder="racer@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-void border border-white/15 text-sm text-white focus:border-neonPurple focus:outline-none" />
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-neonPurple to-neonRed text-white font-orbitron font-black text-xs uppercase tracking-wider hover:brightness-110">
+              Create Racer Profile
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Logged-In Dashboard View -->
+      <div id="user-dashboard-view" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-neonBlue to-neonPurple p-0.5">
+              <div class="w-full h-full bg-void rounded-[14px] flex items-center justify-center text-2xl font-orbitron font-black text-neonBlue" id="dash-avatar">
+                R
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 id="dash-username" class="font-orbitron font-black text-xl text-white">Racer</h3>
+                <span id="dash-rank" class="px-2.5 py-0.5 rounded-full bg-neonPurple/20 text-neonPurple font-rajdhani font-bold text-xs uppercase">PRO STREET</span>
+              </div>
+              <p id="dash-email" class="text-xs text-gray-400 mt-0.5">racer@rauhanworld.com</p>
+            </div>
+          </div>
+
+          <button onclick="handleUserLogout()" class="px-4 py-2 rounded-xl bg-neonRed/15 hover:bg-neonRed text-neonRed hover:text-white border border-neonRed/40 text-xs font-orbitron font-bold uppercase transition-all self-start sm:self-auto">
+            <i class="fa-solid fa-right-from-bracket mr-1.5"></i>Logout
+          </button>
+        </div>
+
+        <!-- Stats Summary -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-4 rounded-xl bg-obsidian border border-white/10">
+            <div class="text-xs font-rajdhani text-gray-400 uppercase">Total Races</div>
+            <div id="dash-stat-races" class="font-orbitron font-black text-xl text-white mt-1">0</div>
+          </div>
+          <div class="p-4 rounded-xl bg-obsidian border border-white/10">
+            <div class="text-xs font-rajdhani text-gray-400 uppercase">High Score</div>
+            <div id="dash-stat-score" class="font-orbitron font-black text-xl text-neonBlue mt-1">0</div>
+          </div>
+          <div class="p-4 rounded-xl bg-obsidian border border-white/10">
+            <div class="text-xs font-rajdhani text-gray-400 uppercase">Favorites</div>
+            <div id="dash-stat-favs" class="font-orbitron font-black text-xl text-neonRed mt-1">0</div>
+          </div>
+          <div class="p-4 rounded-xl bg-obsidian border border-white/10">
+            <div class="text-xs font-rajdhani text-gray-400 uppercase">Total Distance</div>
+            <div id="dash-stat-dist" class="font-orbitron font-black text-xl text-neonPurple mt-1">0.0 km</div>
+          </div>
+        </div>
+
+        <!-- Favorite Games & Gaming History Columns -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-3">
+            <h4 class="font-orbitron font-bold text-sm text-neonRed uppercase flex items-center gap-2">
+              <i class="fa-solid fa-heart"></i> Saved Favorite Games
+            </h4>
+            <div id="dash-favorites-list" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="space-y-3">
+            <h4 class="font-orbitron font-bold text-sm text-neonBlue uppercase flex items-center gap-2">
+              <i class="fa-solid fa-clock-rotate-left"></i> Recent Gaming History
+            </h4>
+            <div id="dash-history-list" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. SECURE OWNER ADMIN CONTROL PANEL MODAL                             -->
+  <!-- ===================================================================== -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel neon-border-purple rounded-2xl max-w-5xl w-full p-6 sm:p-8 my-auto space-y-6 relative max-h-[92vh] overflow-y-auto">
+      <button onclick="closeAdminModal()" class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 flex items-center justify-center text-gray-400 hover:text-white">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <!-- Admin PIN Gate -->
+      <div id="admin-login-gate" class="max-w-md mx-auto py-8 text-center space-y-5">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-neonPurple/20 border border-neonPurple flex items-center justify-center text-neonPurple text-3xl">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div>
+          <h3 class="font-orbitron font-black text-2xl text-white uppercase">Owner Admin Vault</h3>
+          <p class="text-sm text-gray-400 mt-1">Enter Owner Security PIN to manage games, thumbnails, users, and telemetry.</p>
+        </div>
+        <form onsubmit="verifyAdminPin(event)" class="space-y-4">
+          <input id="admin-pin-input" type="password" placeholder="Enter PIN (Demo: 2026)" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-neonPurple/40 text-center font-orbitron tracking-[0.4em] text-white focus:outline-none focus:border-neonPurple" />
+          <div class="flex gap-3">
+            <button type="submit" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-neonPurple to-neonBlue text-void font-orbitron font-black text-xs uppercase tracking-wider">
+              Unlock Admin Panel
+            </button>
+            <button type="button" onclick="unlockAdminDemo()" class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-rajdhani font-bold uppercase text-neonBlue">
+              Quick Demo Access
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Unlocked Admin Dashboard -->
+      <div id="admin-dashboard-content" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
+          <div>
+            <span class="text-xs font-rajdhani font-bold text-neonPurple uppercase tracking-widest">RAUHAN RACING WORLD • MASTER CONTROL</span>
+            <h3 class="font-orbitron font-black text-2xl text-white uppercase">Admin Command Center</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchAdminTab('games')" id="admin-tab-games" class="px-4 py-2 rounded-xl bg-neonPurple text-void font-orbitron font-bold text-xs uppercase">
+              Manage Games
+            </button>
+            <button onclick="switchAdminTab('add')" id="admin-tab-add" class="px-4 py-2 rounded-xl bg-white/10 text-white font-orbitron font-bold text-xs uppercase">
+              + Add New Game
+            </button>
+            <button onclick="switchAdminTab('stats')" id="admin-tab-stats" class="px-4 py-2 rounded-xl bg-white/10 text-white font-orbitron font-bold text-xs uppercase">
+              Stats & Users
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 1: MANAGE EXISTING GAMES -->
+        <div id="admin-panel-games" class="space-y-4">
+          <div class="flex items-center justify-between">
+            <p class="text-sm text-gray-400">Edit game details, toggle Playable vs Coming Soon status, or remove titles.</p>
+            <span id="admin-total-games-label" class="font-orbitron text-xs text-neonBlue">0 Total Games</span>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-white/10">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-obsidian text-xs font-orbitron uppercase text-gray-400 border-b border-white/10">
+                  <th class="p-3.5">Game</th>
+                  <th class="p-3.5">Category</th>
+                  <th class="p-3.5">Vehicle / Track</th>
+                  <th class="p-3.5">Status</th>
+                  <th class="p-3.5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-games-tbody" class="divide-y divide-white/10 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 2: ADD / EDIT GAME FORM -->
+        <div id="admin-panel-add" class="hidden">
+          <form onsubmit="handleAdminSaveGame(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-obsidian p-5 rounded-xl border border-white/10">
+            <input type="hidden" id="admin-edit-id" value="" />
+            <div class="md:col-span-2 flex items-center justify-between border-b border-white/10 pb-3">
+              <h4 id="admin-form-heading" class="font-orbitron font-bold text-base text-neonBlue uppercase">Add New 3D Racing Game</h4>
+              <button type="button" onclick="resetAdminForm()" class="text-xs text-gray-400 hover:text-white underline">Clear Form</button>
+            </div>
+
+            <div>
+              <label class="block text-xs font-rajdhani uppercase text-gray-400 mb-1">Game Title *</label>
+              <input id="admin-game-title" type="text" required placeholder="e.g., Cyber Valkyrie 3D" class="w-full px-3.5 py-2.5 rounded-xl bg-void border border-white/15 text-sm text-white" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-rajdhani uppercase text-gray-400 mb-1">Category *</label>
+              <select id="admin-game-cat" class="w-full px-3.5 py-2.5 rounded-xl bg-void border border-white/15 text-sm text-white">
+                <option value="asphalt">Asphalt-Style Racing</option>
+                <option value="cars">Sports Car Racing</option>
+                <option value="bikes">Sports Bike Racing</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-rajdhani uppercase text-gray-400 mb-1">Vehicle Physics Type</label>
+              <select id="admin-game-vehicle" class="w-full px-3.5 py-2.5 rounded-xl bg-void border border-white/15 text-sm text-white">
+                <option value="supercar">3D Exotic Supercar</option>
+                <option value="formula">Open-Wheel Formula Racer</option>
+                <option value="muscle">V8 Muscle Drift Car</option>
+                <option value="superbike">3D Superbike (Lean Physics)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-rajdhani uppercase text-gray-400 mb-1">3D Environment Theme</label>
+              <select id="admin-game-theme" class="w-full px-3.5 py-2.5 rounded-xl bg-void border border-white/15 text-sm text-white">
+                <option value="neon_city">Neon Cyber Metropolis (Night)</option>
+                <option value="sunset_coast">Sunset Coastal Highway</option>
+                <option value="alpine_midnight">Alpine Drift Mountain</option>
+                <option value="gp_circuit">MotoGP / Formula Pro Circuit</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-rajdhani uppercase text-gray-400 mb-1">Top Speed (KM/H)</label>
+              <input id="admin-game-speed" type="number" min="220" max="480" value="360" class="w-full px-3.5 py-2.5 rounded-xl bg-void border border-white/15 text-sm text-white" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-rajdhani uppercase text-gray-400 mb-1">Availability Status</label>
+              <select id="admin-game-status" class="w-full px-3.5 py-2.5 rounded-xl bg-void border border-white/15 text-sm text-white">
+                <option value="playable">Playable Now (WebGL 3D)</option>
+                <option value="coming_soon">Coming Soon Badge</option>
+              </select>
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-xs font-rajdhani uppercase text-gray-400 mb-1">Custom Thumbnail Image URL (Optional - Auto-generates Neon 3D Cover if blank)</label>
+              <input id="admin-game-thumb" type="url" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-void border border-white/15 text-sm text-white" />
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-xs font-rajdhani uppercase text-gray-400 mb-1">Short Description & Instructions *</label>
+              <textarea id="admin-game-desc" rows="2" required placeholder="High-speed 3D arcade racing with nitro boosts and traffic weaving..." class="w-full px-3.5 py-2.5 rounded-xl bg-void border border-white/15 text-sm text-white"></textarea>
+            </div>
+
+            <div class="md:col-span-2 flex justify-end gap-3 pt-2">
+              <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-neonBlue to-neonPurple text-void font-orbitron font-black text-xs uppercase tracking-wider">
+                Save Game to Platform
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- TAB 3: PLATFORM STATISTICS & USER MANAGEMENT -->
+        <div id="admin-panel-stats" class="hidden space-y-6">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="p-4 rounded-xl bg-obsidian border border-neonBlue/30">
+              <div class="text-xs font-rajdhani text-gray-400 uppercase">Total Platform Plays</div>
+              <div id="admin-stat-plays" class="font-orbitron font-black text-2xl text-neonBlue mt-1">1,428</div>
+            </div>
+            <div class="p-4 rounded-xl bg-obsidian border border-neonPurple/30">
+              <div class="text-xs font-rajdhani text-gray-400 uppercase">Registered Racers</div>
+              <div id="admin-stat-users" class="font-orbitron font-black text-2xl text-neonPurple mt-1">3</div>
+            </div>
+            <div class="p-4 rounded-xl bg-obsidian border border-neonRed/30">
+              <div class="text-xs font-rajdhani text-gray-400 uppercase">Playable Titles</div>
+              <div id="admin-stat-playable" class="font-orbitron font-black text-2xl text-neonRed mt-1">18</div>
+            </div>
+            <div class="p-4 rounded-xl bg-obsidian border border-white/15">
+              <div class="text-xs font-rajdhani text-gray-400 uppercase">Engine Uptime</div>
+              <div class="font-orbitron font-black text-2xl text-emerald-400 mt-1">99.9%</div>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <h4 class="font-orbitron font-bold text-sm text-white uppercase">Registered Platform Users</h4>
+            <div id="admin-users-list" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT ENGINE: CATALOG, 3D WEBGL RACING GAME, AUDIO, AUTH & ADMIN -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * 1. INITIAL GAME CATALOG DATA
+     * Every playable game launches the real 3D WebGL Racing Engine with customized
+     * vehicle models (Supercar, Formula, Muscle, Superbike), physics, top speeds,
+     * and 3D lighting/track themes. Unavailable future titles display "COMING SOON".
+     */
+    const DEFAULT_GAMES = [
+      // ASPHALT-STYLE RACING GAMES
+      {
+        id: 'asp-1',
+        title: 'Asphalt Nitro: Neon Overdrive 3D',
+        category: 'asphalt',
+        vehicleType: 'supercar',
+        theme: 'neon_city',
+        topSpeed: 395,
+        accentColor: '#00f3ff',
+        featured: true,
+        popular: 99,
+        isNew: true,
+        playable: true,
+        description: 'Signature Asphalt-style arcade street racer! Weave through midnight cyber traffic, hit neon nitro pads, and push 395 KM/H.',
+        instructions: 'Steer with A/D or Left/Right Arrows. Hold W/Up to accelerate and SPACE for supersonic Nitro Boost.'
+      },
+      {
+        id: 'asp-2',
+        title: '3D Supercar Highway Rush',
+        category: 'asphalt',
+        vehicleType: 'supercar',
+        theme: 'sunset_coast',
+        topSpeed: 375,
+        accentColor: '#ff003c',
+        featured: true,
+        popular: 95,
+        isNew: false,
+        playable: true,
+        description: 'High-stakes sunset coastal highway sprint. Near-misses at high speed recharge your twin-turbo nitro tanks.',
+        instructions: 'Dodge highway traffic at maximum velocity. Collect glowing Cyan orbs to refill Nitro.'
+      },
+      {
+        id: 'asp-3',
+        title: 'Midnight Drift Syndicate 3D',
+        category: 'asphalt',
+        vehicleType: 'muscle',
+        theme: 'alpine_midnight',
+        topSpeed: 345,
+        accentColor: '#bc13fe',
+        featured: false,
+        popular: 91,
+        isNew: true,
+        playable: true,
+        description: 'Master aggressive lateral drift physics down neon-lit alpine expressways with heavy smoke and purple underglow.',
+        instructions: 'Use sharp steering inputs at speed to drift around traffic and rack up massive combo points.'
+      },
+      {
+        id: 'asp-4',
+        title: 'Formula Apex 3D Championship',
+        category: 'asphalt',
+        vehicleType: 'formula',
+        theme: 'gp_circuit',
+        topSpeed: 385,
+        accentColor: '#00f3ff',
+        featured: false,
+        popular: 89,
+        isNew: false,
+        playable: true,
+        description: 'Open-wheel aerodynamic downforce racing on a floodlit Grand Prix circuit with razor-sharp cornering response.',
+        instructions: 'Ultra-responsive steering! Keep your foot on the gas and trigger DRS Nitro on the straights.'
+      },
+      {
+        id: 'asp-5',
+        title: 'Turbo Street Outlaws',
+        category: 'asphalt',
+        vehicleType: 'supercar',
+        theme: 'neon_city',
+        topSpeed: 365,
+        accentColor: '#bc13fe',
+        featured: false,
+        popular: 86,
+        isNew: false,
+        playable: true,
+        description: 'Underground street sprint through downtown tunnels with heavy bass engine acoustics and shockwave nitro.',
+        instructions: 'Avoid roadblocks and rival street racers while maintaining peak RPM.'
+      },
+      {
+        id: 'asp-6',
+        title: 'Multiplayer World Grand Prix',
+        category: 'asphalt',
+        vehicleType: 'supercar',
+        theme: 'gp_circuit',
+        topSpeed: 400,
+        accentColor: '#00f3ff',
+        featured: false,
+        popular: 82,
+        isNew: true,
+        playable: false,
+        description: 'Real-time 8-player global matchmaking lobby with ranked leagues and custom liveries.',
+        instructions: 'Server matchmaking currently in closed beta. Launching soon!'
+      },
+
+      // SPORTS CAR GARAGE
+      {
+        id: 'car-1',
+        title: 'V12 Aventador Street Run',
+        category: 'cars',
+        vehicleType: 'supercar',
+        theme: 'neon_city',
+        topSpeed: 380,
+        accentColor: '#00f3ff',
+        featured: true,
+        popular: 97,
+        isNew: true,
+        playable: true,
+        description: 'Inspired by Italian V12 wedge hypercars. Screaming 12-cylinder synth audio and razor-edged aerodynamic styling.',
+        instructions: 'Unleash all-wheel-drive launch control with W/Up and engage V12 Nitro with SPACE.'
+      },
+      {
+        id: 'car-2',
+        title: 'Maranello Redline GT 3D',
+        category: 'cars',
+        vehicleType: 'supercar',
+        theme: 'sunset_coast',
+        topSpeed: 372,
+        accentColor: '#ff003c',
+        featured: false,
+        popular: 94,
+        isNew: false,
+        playable: true,
+        description: 'Crimson Italian twin-turbo perfection engineered for blistering coastal highway acceleration and precision handling.',
+        instructions: 'Balance throttle and steering to slice between lanes at over 350 KM/H.'
+      },
+      {
+        id: 'car-3',
+        title: 'Chiron 420 Hyper-Speed Test',
+        category: 'cars',
+        vehicleType: 'supercar',
+        theme: 'gp_circuit',
+        topSpeed: 420,
+        accentColor: '#00f3ff',
+        featured: false,
+        popular: 96,
+        isNew: true,
+        playable: true,
+        description: 'Quad-turbo W16 hypercar speed record challenge! Fastest top speed in Rauhan Racing World at 420 KM/H.',
+        instructions: 'Hold Nitro Boost on open sectors to break the 400+ KM/H barrier!'
+      },
+      {
+        id: 'car-4',
+        title: 'Munich M-Power Drift Spec',
+        category: 'cars',
+        vehicleType: 'muscle',
+        theme: 'alpine_midnight',
+        topSpeed: 338,
+        accentColor: '#bc13fe',
+        featured: false,
+        popular: 88,
+        isNew: false,
+        playable: true,
+        description: 'German twin-turbo inline-6 coupe tuned for aggressive tail-out street drifting and agile lane transitions.',
+        instructions: 'Tap brake (S/Down) before sharp turns to initiate high-angle drifts.'
+      },
+      {
+        id: 'car-5',
+        title: 'Stuttgart GT3 RS Cup',
+        category: 'cars',
+        vehicleType: 'formula',
+        theme: 'gp_circuit',
+        topSpeed: 348,
+        accentColor: '#ff003c',
+        featured: false,
+        popular: 90,
+        isNew: false,
+        playable: true,
+        description: 'Track-focused flat-six rear-wing GT3 weapon built for maximum mechanical grip and late braking.',
+        instructions: 'Precision cornering stability lets you weave effortlessly through dense packs.'
+      },
+      {
+        id: 'car-6',
+        title: 'AMG Black Series V8 Sprint',
+        category: 'cars',
+        vehicleType: 'muscle',
+        theme: 'neon_city',
+        topSpeed: 356,
+        accentColor: '#00f3ff',
+        featured: false,
+        popular: 87,
+        isNew: false,
+        playable: true,
+        description: 'Thunderous twin-turbo V8 coupe delivering brutal low-end torque and dramatic neon night reflections.',
+        instructions: 'Use brute V8 torque to blast past slower traffic on the neon expressway.'
+      },
+      {
+        id: 'car-7',
+        title: 'American V8 Muscle Outlaw',
+        category: 'cars',
+        vehicleType: 'muscle',
+        theme: 'sunset_coast',
+        topSpeed: 335,
+        accentColor: '#ff003c',
+        featured: false,
+        popular: 85,
+        isNew: false,
+        playable: true,
+        description: 'Supercharged classic American muscle beast with heavy chassis momentum and massive nitro flames.',
+        instructions: 'Anticipate lane changes early and dominate straightaways with supercharged boost.'
+      },
+      {
+        id: 'car-8',
+        title: 'Extreme Drift Gymkhana Arena',
+        category: 'cars',
+        vehicleType: 'muscle',
+        theme: 'alpine_midnight',
+        topSpeed: 320,
+        accentColor: '#bc13fe',
+        featured: false,
+        popular: 80,
+        isNew: true,
+        playable: false,
+        description: 'Open-arena stunt gymkhana with donut zones, clipping points, and tandem drift scoring.',
+        instructions: 'Arena physics pack arriving in the next seasonal update.'
+      },
+
+      // SPORTS BIKE & SUPERBIKE GAMES
+      {
+        id: 'bike-1',
+        title: 'Ninja H2R Hyper-Track 3D',
+        category: 'bikes',
+        vehicleType: 'superbike',
+        theme: 'neon_city',
+        topSpeed: 400,
+        accentColor: '#00f3ff',
+        featured: true,
+        popular: 98,
+        isNew: true,
+        playable: true,
+        description: 'Supercharged 310HP hyperbike with dynamic 3D body-lean physics! Split lanes at 400 KM/H under neon lights.',
+        instructions: 'Lean left/right with A/D or Arrow keys. Narrow bike profile lets you thread tight traffic gaps!'
+      },
+      {
+        id: 'bike-2',
+        title: 'MotoGP Apex Pro Circuit',
+        category: 'bikes',
+        vehicleType: 'superbike',
+        theme: 'gp_circuit',
+        topSpeed: 368,
+        accentColor: '#ff003c',
+        featured: false,
+        popular: 93,
+        isNew: false,
+        playable: true,
+        description: 'Factory prototype MotoGP racing machine with knee-down cornering lean angles and rapid gear shifts.',
+        instructions: 'Use agile superbike handling to overtake rival riders on the Grand Prix straight.'
+      },
+      {
+        id: 'bike-3',
+        title: 'R1 Crossplane Night Run',
+        category: 'bikes',
+        vehicleType: 'superbike',
+        theme: 'alpine_midnight',
+        topSpeed: 352,
+        accentColor: '#bc13fe',
+        featured: false,
+        popular: 90,
+        isNew: false,
+        playable: true,
+        description: '1000cc crossplane superbike built for midnight canyon carving and high-RPM acceleration bursts.',
+        instructions: 'Collect Nitro orbs and lean smoothly through alpine sweeping curves.'
+      },
+      {
+        id: 'bike-4',
+        title: 'Panigale V4 Redline 3D',
+        category: 'bikes',
+        vehicleType: 'superbike',
+        theme: 'sunset_coast',
+        topSpeed: 364,
+        accentColor: '#ff003c',
+        featured: false,
+        popular: 92,
+        isNew: true,
+        playable: true,
+        description: 'Italian V4 Desmosedici-derived superbike screaming down a golden sunset coastal highway.',
+        instructions: 'Hold SPACE for full aerodynamic tuck + Nitro Boost.'
+      },
+      {
+        id: 'bike-5',
+        title: 'Highway Traffic Rider 3D',
+        category: 'bikes',
+        vehicleType: 'superbike',
+        theme: 'neon_city',
+        topSpeed: 345,
+        accentColor: '#00f3ff',
+        featured: false,
+        popular: 94,
+        isNew: false,
+        playable: true,
+        description: 'First-person/chase-cam endless highway traffic weaving! Earn bonus points for close high-speed passes.',
+        instructions: 'Thread between cars at over 250 KM/H to maximize your Traffic Rider score.'
+      },
+      {
+        id: 'bike-6',
+        title: 'Dirt Bike Canyon X-Cross',
+        category: 'bikes',
+        vehicleType: 'superbike',
+        theme: 'sunset_coast',
+        topSpeed: 260,
+        accentColor: '#bc13fe',
+        featured: false,
+        popular: 81,
+        isNew: true,
+        playable: false,
+        description: 'Off-road motocross jumps, canyon ramps, and freestyle mid-air backflips.',
+        instructions: 'Terrain suspension physics currently in final QA testing.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & STORAGE HELPERS
+    // =========================================================================
+    let gamesList = [];
+    let currentCategory = 'all';
+    let currentSearch = '';
+    let currentSort = 'featured';
+    let userFavorites = [];
+    let recentlyPlayed = [];
+    let gamingHistory = [];
+    let currentUser = null;
+    let totalPlatformPlays = 1428;
+    let registeredUsers = [
+      { name: 'Rauhan_Founder', email: 'owner@rauhanracing.world', rank: 'LEGEND', races: 142 },
+      { name: 'NeonDrifter', email: 'drift@cyber.io', rank: 'PRO', races: 58 },
+      { name: 'V12_Valkyrie', email: 'speed@apex.com', rank: 'ELITE', races: 34 }
+    ];
+
+    function loadPlatformState() {
+      try {
+        const savedGames = localStorage.getItem('rrw_games_v1');
+        gamesList = savedGames ? JSON.parse(savedGames) : [...DEFAULT_GAMES];
+
+        const savedFavs = localStorage.getItem('rrw_favs_v1');
+        userFavorites = savedFavs ? JSON.parse(savedFavs) : ['asp-1', 'car-1', 'bike-1'];
+
+        const savedRecent = localStorage.getItem('rrw_recent_v1');
+        recentlyPlayed = savedRecent ? JSON.parse(savedRecent) : ['asp-1', 'bike-1'];
+
+        const savedHistory = localStorage.getItem('rrw_history_v1');
+        gamingHistory = savedHistory ? JSON.parse(savedHistory) : [];
+
+        const savedUser = localStorage.getItem('rrw_user_v1');
+        currentUser = savedUser ? JSON.parse(savedUser) : null;
+
+        const savedPlays = localStorage.getItem('rrw_plays_v1');
+        if (savedPlays) totalPlatformPlays = parseInt(savedPlays, 10) || 1428;
+      } catch (e) {
+        gamesList = [...DEFAULT_GAMES];
+      }
+    }
+
+    function savePlatformState() {
+      try {
+        localStorage.setItem('rrw_games_v1', JSON.stringify(gamesList));
+        localStorage.setItem('rrw_favs_v1', JSON.stringify(userFavorites));
+        localStorage.setItem('rrw_recent_v1', JSON.stringify(recentlyPlayed));
+        localStorage.setItem('rrw_history_v1', JSON.stringify(gamingHistory));
+        localStorage.setItem('rrw_plays_v1', String(totalPlatformPlays));
+        if (currentUser) {
+          localStorage.setItem('rrw_user_v1', JSON.stringify(currentUser));
+        } else {
+          localStorage.removeItem('rrw_user_v1');
+        }
+      } catch (e) {
+        console.warn('State persistence skipped:', e);
+      }
+    }
+
+    // =========================================================================
+    // 3. CUSTOM TOAST NOTIFICATIONS (Replaces alert())
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const borderClass = type === 'error' ? 'border-neonRed text-neonRed' : type === 'success' ? 'border-neonBlue text-neonBlue' : 'border-neonPurple text-neonPurple';
+      const icon = type === 'error' ? 'fa-circle-exclamation' : type === 'success' ? 'fa-circle-check' : 'fa-bolt';
+      
+      toast.className = `pointer-events-auto glass-panel border ${borderClass} px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm font-rajdhani font-bold tracking-wide transition-all duration-300 transform translate-y-2 opacity-0`;
+      toast.innerHTML = `<i class="fa-solid ${icon} text-base"></i><span class="text-white">${message}</span>`;
+      
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 4. DYNAMIC SVG NEON VEHICLE THUMBNAIL GENERATOR
+    // =========================================================================
+    function generateGameThumbnailSVG(game) {
+      const primary = game.accentColor || '#00f3ff';
+      const secondary = game.category === 'bikes' ? '#ff003c' : game.category === 'cars' ? '#bc13fe' : '#00f3ff';
+      const isBike = game.vehicleType === 'superbike';
+      const isFormula = game.vehicleType === 'formula';
+
+      const vehicleSvg = isBike
+        ? `
+          <!-- Sleek Superbike Silhouette -->
+          <g transform="translate(115, 62)">
+            <circle cx="32" cy="72" r="22" fill="#050508" stroke="${primary}" stroke-width="4"/>
+            <circle cx="32" cy="72" r="10" fill="none" stroke="${secondary}" stroke-width="2" stroke-dasharray="4 3"/>
+            <circle cx="142" cy="72" r="22" fill="#050508" stroke="${primary}" stroke-width="4"/>
+            <circle cx="142" cy="72" r="10" fill="none" stroke="${secondary}" stroke-width="2" stroke-dasharray="4 3"/>
+            <path d="M25,68 L58,36 L108,34 L145,66 L122,68 L95,52 L60,55 Z" fill="#0d0f1a" stroke="${primary}" stroke-width="3"/>
+            <path d="M98,34 L124,20 L138,32 L114,42 Z" fill="${secondary}" opacity="0.85"/>
+            <line x1="0" y1="68" x2="175" y2="68" stroke="${primary}" stroke-width="2" opacity="0.5"/>
+          </g>`
+        : isFormula
+        ? `
+          <!-- Formula Open-Wheel Silhouette -->
+          <g transform="translate(75, 68)">
+            <rect x="8" y="34" width="16" height="28" rx="3" fill="${secondary}"/>
+            <path d="M22,52 L68,36 L155,38 L225,52 L238,58 L18,58 Z" fill="#0d0f1a" stroke="${primary}" stroke-width="3"/>
+            <path d="M95,36 L115,24 L138,36 Z" fill="${primary}" opacity="0.8"/>
+            <circle cx="52" cy="58" r="17" fill="#050508" stroke="${primary}" stroke-width="4"/>
+            <circle cx="192" cy="58" r="16" fill="#050508" stroke="${primary}" stroke-width="4"/>
+          </g>`
+        : `
+          <!-- Exotic Supercar Silhouette -->
+          <g transform="translate(75, 65)">
+            <path d="M18,58 L42,38 L95,24 L162,26 L218,46 L236,58 L14,62 Z" fill="#0d0f1a" stroke="${primary}" stroke-width="3"/>
+            <path d="M88,28 L152,29 L174,42 L76,42 Z" fill="${secondary}" opacity="0.45"/>
+            <circle cx="58" cy="60" r="17" fill="#050508" stroke="${primary}" stroke-width="4"/>
+            <circle cx="58" cy="60" r="7" fill="${secondary}"/>
+            <circle cx="192" cy="60" r="17" fill="#050508" stroke="${primary}" stroke-width="4"/>
+            <circle cx="192" cy="60" r="7" fill="${secondary}"/>
+            <line x1="215" y1="49" x2="234" y2="51" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+          </g>`;
+
+      return `
+        <svg viewBox="0 0 400 210" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bg-${game.id}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#070812"/>
+              <stop offset="55%" stop-color="#111326"/>
+              <stop offset="100%" stop-color="#050508"/>
+            </linearGradient>
+            <linearGradient id="glow-${game.id}" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="${primary}" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="${secondary}" stop-opacity="0.1"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="210" fill="url(#bg-${game.id})"/>
+          <!-- Perspective Neon Grid Lines -->
+          <g stroke="${primary}" stroke-opacity="0.18" stroke-width="1">
+            <line x1="0" y1="145" x2="400" y2="145"/>
+            <line x1="0" y1="168" x2="400" y2="168"/>
+            <line x1="0" y1="194" x2="400" y2="194"/>
+            <line x1="200" y1="130" x2="40" y2="210"/>
+            <line x1="200" y1="130" x2="140" y2="210"/>
+            <line x1="200" y1="130" x2="260" y2="210"/>
+            <line x1="200" y1="130" x2="360" y2="210"/>
+          </g>
+          <!-- Ambient Horizon Sun/Glow -->
+          <circle cx="200" cy="115" r="68" fill="url(#glow-${game.id})"/>
+          <!-- Speed Streaks -->
+          <line x1="25" y1="55" x2="115" y2="55" stroke="${primary}" stroke-width="2" stroke-opacity="0.6"/>
+          <line x1="295" y1="42" x2="375" y2="42" stroke="${secondary}" stroke-width="2" stroke-opacity="0.6"/>
+          <line x1="40" y1="125" x2="95" y2="125" stroke="${secondary}" stroke-width="1.5" stroke-opacity="0.5"/>
+          ${vehicleSvg}
+          <!-- Top Speed Watermark -->
+          <text x="16" y="28" fill="${primary}" font-family="Orbitron, sans-serif" font-weight="800" font-size="11" letter-spacing="2" opacity="0.85">
+            ${game.topSpeed} KM/H
+          </text>
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 5. RENDER GAME CARDS & SECTIONS
+    // =========================================================================
+    function createGameCardHTML(game) {
+      const isFav = userFavorites.includes(game.id);
+      const catBadge = game.category === 'asphalt'
+        ? '<span class="px-2 py-0.5 rounded bg-neonBlue/20 text-neonBlue border border-neonBlue/30">ASPHALT-STYLE</span>'
+        : game.category === 'cars'
+        ? '<span class="px-2 py-0.5 rounded bg-neonPurple/20 text-neonPurple border border-neonPurple/30">SPORTS CAR</span>'
+        : '<span class="px-2 py-0.5 rounded bg-neonRed/20 text-neonRed border border-neonRed/30">SUPERBIKE</span>';
+
+      const mediaContent = game.thumbUrl
+        ? `<img src="${game.thumbUrl}" alt="${game.title}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" class="w-full h-full object-cover" /><div class="hidden w-full h-full">${generateGameThumbnailSVG(game)}</div>`
+        : generateGameThumbnailSVG(game);
+
+      const actionButtons = game.playable
+        ? `
+          <div class="flex items-center gap-2 pt-2">
+            <button onclick="launchGame('${game.id}')" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-neonBlue via-cyan-400 to-neonPurple text-void font-orbitron font-black text-xs uppercase tracking-wider hover:brightness-110 shadow-md shadow-neonBlue/20 transition-all flex items-center justify-center gap-2">
+              <i class="fa-solid fa-play"></i> Play Now
+            </button>
+            <button onclick="launchGame('${game.id}', true)" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-gray-200 hover:text-neonBlue transition-colors" title="Play Fullscreen">
+              <i class="fa-solid fa-expand"></i>
+            </button>
+          </div>
+        `
+        : `
+          <div class="pt-2">
+            <div class="w-full py-2.5 px-4 rounded-xl bg-white/5 border border-amber-400/40 text-amber-300 font-orbitron font-bold text-xs uppercase tracking-widest text-center flex items-center justify-center gap-2">
+              <i class="fa-solid fa-hourglass-half"></i> Coming Soon
+            </div>
+          </div>
+        `;
+
+      return `
+        <article class="game-card glass-panel rounded-2xl overflow-hidden flex flex-col justify-between border border-white/10 group">
+          <div>
+            <!-- Thumbnail Wrapper -->
+            <div class="relative h-44 bg-obsidian overflow-hidden border-b border-white/10">
+              ${mediaContent}
+              
+              <!-- Top Badges -->
+              <div class="absolute top-3 left-3 flex flex-wrap gap-1.5 font-orbitron font-bold text-[10px]">
+                ${game.playable
+                  ? '<span class="px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 backdrop-blur-md">PLAYABLE 3D</span>'
+                  : '<span class="px-2 py-0.5 rounded bg-amber-500/25 text-amber-300 border border-amber-400/40 backdrop-blur-md">COMING SOON</span>'}
+                ${game.isNew ? '<span class="px-2 py-0.5 rounded bg-neonRed/80 text-white">NEW</span>' : ''}
+              </div>
+
+              <!-- Favorite Heart Button -->
+              <button onclick="toggleFavorite('${game.id}')" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-void/80 hover:bg-void border border-white/15 flex items-center justify-center transition-transform hover:scale-110" title="Toggle Favorite">
+                <i class="fa-${isFav ? 'solid text-neonRed' : 'regular text-gray-300'} fa-heart text-sm"></i>
+              </button>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-4 space-y-2.5">
+              <div class="flex items-center justify-between text-[10px] font-rajdhani font-bold tracking-wider uppercase">
+                ${catBadge}
+                <span class="text-gray-400"><i class="fa-solid fa-gauge-high text-neonBlue mr-1"></i>${game.topSpeed} KM/H</span>
+              </div>
+
+              <h3 class="font-orbitron font-bold text-base text-white group-hover:text-neonBlue transition-colors line-clamp-1">
+                ${game.title}
+              </h3>
+
+              <p class="text-xs text-gray-400 leading-relaxed line-clamp-2">
+                ${game.description}
+              </p>
+            </div>
+          </div>
+
+          <div class="px-4 pb-4">
+            ${actionButtons}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderAllSections() {
+      // Update top counters
+      document.getElementById('nav-fav-count').textContent = userFavorites.length;
+      const playableCount = gamesList.filter(g => g.playable).length;
+      document.getElementById('stat-playable-count').textContent = playableCount;
+
+      const isDefaultView = currentCategory === 'all' && !currentSearch.trim() && currentSort === 'featured';
+
+      const showcaseEl = document.getElementById('showcase-sections');
+      const filteredEl = document.getElementById('filtered-results-section');
+
+      if (isDefaultView) {
+        showcaseEl.classList.remove('hidden');
+        filteredEl.classList.add('hidden');
+
+        // Featured Grid
+        const featuredGames = gamesList.filter(g => g.featured).slice(0, 4);
+        document.getElementById('featured-grid').innerHTML = featuredGames.map(createGameCardHTML).join('');
+
+        // Asphalt-Style Grid
+        const asphaltGames = gamesList.filter(g => g.category === 'asphalt');
+        document.getElementById('asphalt-grid').innerHTML = asphaltGames.map(createGameCardHTML).join('');
+
+        // Sports Cars Grid
+        const carGames = gamesList.filter(g => g.category === 'cars');
+        document.getElementById('cars-grid').innerHTML = carGames.map(createGameCardHTML).join('');
+
+        // Sports Bikes Grid
+        const bikeGames = gamesList.filter(g => g.category === 'bikes');
+        document.getElementById('bikes-grid').innerHTML = bikeGames.map(createGameCardHTML).join('');
+      } else {
+        showcaseEl.classList.add('hidden');
+        filteredEl.classList.remove('hidden');
+
+        let filtered = [...gamesList];
+
+        // Category Filter
+        if (currentCategory === 'favorites') {
+          filtered = filtered.filter(g => userFavorites.includes(g.id));
+          document.getElementById('filtered-title').textContent = 'Your Favorite Racing Games';
+        } else if (currentCategory === 'recent') {
+          filtered = recentlyPlayed.map(id => gamesList.find(g => g.id === id)).filter(Boolean);
+          document.getElementById('filtered-title').textContent = 'Recently Played Games';
+        } else if (currentCategory !== 'all') {
+          filtered = filtered.filter(g => g.category === currentCategory);
+          const names = {
+            asphalt: 'Asphalt-Style Arcade Racing',
+            cars: 'Exotic Sports Car Garage',
+            bikes: 'Sports Bike & Superbike Arena'
+          };
+          document.getElementById('filtered-title').textContent = names[currentCategory] || 'Filtered Games';
+        } else {
+          document.getElementById('filtered-title').textContent = 'Garage Search & Sort Results';
+        }
+
+        // Search Query Filter
+        if (currentSearch.trim()) {
+          const q = currentSearch.toLowerCase();
+          filtered = filtered.filter(g =>
+            g.title.toLowerCase().includes(q) ||
+            g.description.toLowerCase().includes(q) ||
+            g.category.toLowerCase().includes(q)
+          );
+        }
+
+        // Sort
+        if (currentSort === 'popular') {
+          filtered.sort((a, b) => (b.popular || 0) - (a.popular || 0));
+        } else if (currentSort === 'latest') {
+          filtered.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
+        } else if (currentSort === 'speed') {
+          filtered.sort((a, b) => b.topSpeed - a.topSpeed);
+        }
+
+        document.getElementById('filtered-subtitle').textContent = `${filtered.length} racing title(s) ready`;
+        const grid = document.getElementById('filtered-games-grid');
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full glass-panel rounded-2xl p-12 text-center space-y-3">
+              <i class="fa-solid fa-car-burst text-4xl text-gray-500"></i>
+              <h3 class="font-orbitron font-bold text-lg text-white">No Vehicles Matched Your Filter</h3>
+              <p class="text-sm text-gray-400">Try clearing your search term or switching racing categories.</p>
+            </div>
+          `;
+        } else {
+          grid.innerHTML = filtered.map(createGameCardHTML).join('');
+        }
+      }
+    }
+
+    function setCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'cat-btn active shrink-0 px-4 py-2 rounded-xl font-rajdhani font-bold text-sm uppercase tracking-wider bg-neonBlue text-void shadow-md shadow-neonBlue/25 transition-all';
+        } else {
+          btn.className = 'cat-btn shrink-0 px-4 py-2 rounded-xl font-rajdhani font-bold text-sm uppercase tracking-wider bg-white/5 text-gray-300 hover:bg-white/10 border border-white/10 transition-all';
+        }
+      });
+      renderAllSections();
+    }
+
+    function filterBySpecial(special) {
+      setCategory(special);
+      document.getElementById('garage-explorer').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function handleSearch(val) {
+      currentSearch = val;
+      renderAllSections();
+    }
+
+    function handleSort(val) {
+      currentSort = val;
+      renderAllSections();
+    }
+
+    function resetFilters() {
+      currentCategory = 'all';
+      currentSearch = '';
+      currentSort = 'featured';
+      document.getElementById('game-search-input').value = '';
+      document.getElementById('sort-select').value = 'featured';
+      setCategory('all');
+    }
+
+    function focusSearch() {
+      const input = document.getElementById('game-search-input');
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => input.focus(), 300);
+    }
+
+    function toggleFavorite(gameId) {
+      const idx = userFavorites.indexOf(gameId);
+      if (idx > -1) {
+        userFavorites.splice(idx, 1);
+        showToast('Removed from your Favorites', 'info');
+      } else {
+        userFavorites.push(gameId);
+        showToast('Added to your Favorites!', 'success');
+      }
+      savePlatformState();
+      renderAllSections();
+    }
+
+    // =========================================================================
+    // 6. HERO 3D WEBGL SHOWCASE SCENE (Three.js Animated Wireframe Highway)
+    // =========================================================================
+    let heroScene, heroCamera, heroRenderer, heroCarGroup, heroGridHelper;
+
+    function initHero3DScene() {
+      const canvas = document.getElementById('hero-3d-canvas');
+      if (!canvas || typeof THREE === 'undefined') return;
+
+      heroScene = new THREE.Scene();
+      heroScene.fog = new THREE.FogExp2(0x050508, 0.035);
+
+      heroCamera = new THREE.PerspectiveCamera(55, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+      heroCamera.position.set(3.5, 2.1, 5.8);
+      heroCamera.lookAt(0, 0.6, 0);
+
+      heroRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      heroRenderer.setSize(canvas.clientWidth, canvas.clientHeight);
+      heroRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      // Neon Lights
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+      heroScene.add(ambientLight);
+
+      const blueLight = new THREE.PointLight(0x00f3ff, 3, 25);
+      blueLight.position.set(-4, 4, 4);
+      heroScene.add(blueLight);
+
+      const redLight = new THREE.PointLight(0xff003c, 3, 25);
+      redLight.position.set(4, 3, -3);
+      heroScene.add(redLight);
+
+      // Moving Cyber Grid Floor
+      heroGridHelper = new THREE.GridHelper(60, 40, 0x00f3ff, 0xbc13fe);
+      heroGridHelper.material.opacity = 0.28;
+      heroGridHelper.material.transparent = true;
+      heroScene.add(heroGridHelper);
+
+      // Stylized 3D Supercar Sculpture
+      heroCarGroup = new THREE.Group();
+
+      const chassisGeo = new THREE.BoxGeometry(1.9, 0.52, 4.3);
+      const chassisMat = new THREE.MeshStandardMaterial({
+        color: 0x0b0c14,
+        metalness: 0.85,
+        roughness: 0.2
+      });
+      const chassis = new THREE.Mesh(chassisGeo, chassisMat);
+      chassis.position.y = 0.52;
+      heroCarGroup.add(chassis);
+
+      // Neon Wireframe Outline
+      const edges = new THREE.EdgesGeometry(chassisGeo);
+      const lineMat = new THREE.LineBasicMaterial({ color: 0x00f3ff });
+      const wireframe = new THREE.LineSegments(edges, lineMat);
+      wireframe.position.copy(chassis.position);
+      heroCarGroup.add(wireframe);
+
+      // Cockpit Cabin
+      const cabinGeo = new THREE.BoxGeometry(1.45, 0.44, 2.0);
+      const cabinMat = new THREE.MeshStandardMaterial({
+        color: 0x00f3ff,
+        emissive: 0x005577,
+        metalness: 0.9,
+        roughness: 0.1
+      });
+      const cabin = new THREE.Mesh(cabinGeo, cabinMat);
+      cabin.position.set(0, 0.95, -0.2);
+      heroCarGroup.add(cabin);
+
+      // Rear Neon Wing
+      const wingGeo = new THREE.BoxGeometry(1.95, 0.08, 0.35);
+      const wingMat = new THREE.MeshBasicMaterial({ color: 0xff003c });
+      const wing = new THREE.Mesh(wingGeo, wingMat);
+      wing.position.set(0, 1.08, -1.95);
+      heroCarGroup.add(wing);
+
+      // Glowing Wheels
+      const wheelGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 20);
+      wheelGeo.rotateZ(Math.PI / 2);
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111118, emissive: 0xbc13fe, emissiveIntensity: 0.35 });
+      const wheelPositions = [
+        [-0.98, 0.38, 1.35],
+        [0.98, 0.38, 1.35],
+        [-0.98, 0.38, -1.35],
+        [0.98, 0.38, -1.35]
+      ];
+      wheelPositions.forEach(pos => {
+        const w = new THREE.Mesh(wheelGeo, wheelMat);
+        w.position.set(...pos);
+        heroCarGroup.add(w);
+      });
+
+      heroCarGroup.position.set(1.2, 0, 0);
+      heroScene.add(heroCarGroup);
+
+      window.addEventListener('resize', () => {
+        if (!heroRenderer || !canvas.parentElement) return;
+        const w = canvas.parentElement.clientWidth;
+        const h = canvas.parentElement.clientHeight;
+        heroCamera.aspect = w / h;
+        heroCamera.updateProjectionMatrix();
+        heroRenderer.setSize(w, h);
+      });
+    }
+
+    function animateHero3D(time) {
+      requestAnimationFrame(animateHero3D);
+      if (!heroRenderer || !heroScene || !heroCamera) return;
+      const t = time * 0.001;
+      if (heroCarGroup) {
+        heroCarGroup.rotation.y = Math.sin(t * 0.5) * 0.35 - 0.4;
+        heroCarGroup.position.y = Math.sin(t * 2.5) * 0.04;
+      }
+      if (heroGridHelper) {
+        heroGridHelper.position.z = (t * 8) % 3;
+      }
+      heroRenderer.render(heroScene, heroCamera);
+    }
+
+    // =========================================================================
+    // 7. WEB AUDIO API SYNTHESIZER (Engine Roar, Nitro Boost & Orb Pickup)
+    // =========================================================================
+    let audioCtx = null;
+    let engineOsc = null;
+    let engineGain = null;
+    let sfxEnabled = true;
+
+    function initGameAudio() {
+      if (!sfxEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        if (!engineOsc) {
+          engineOsc = audioCtx.createOscillator();
+          engineGain = audioCtx.createGain();
+          engineOsc.type = 'sawtooth';
+          engineOsc.frequency.value = 55;
+          engineGain.gain.value = 0.03;
+
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 280;
+
+          engineOsc.connect(filter);
+          filter.connect(engineGain);
+          engineGain.connect(audioCtx.destination);
+          engineOsc.start();
+        }
+      } catch (e) {
+        // Audio blocked until user gesture
+      }
+    }
+
+    function updateEngineSound(speedRatio, isNitro) {
+      if (!audioCtx || !engineOsc || !engineGain || !sfxEnabled) return;
+      const targetFreq = 48 + speedRatio * 145 + (isNitro ? 55 : 0);
+      engineOsc.frequency.setTargetAtTime(targetFreq, audioCtx.currentTime, 0.06);
+      engineGain.gain.setTargetAtTime(isNitro ? 0.055 : 0.028, audioCtx.currentTime, 0.08);
+    }
+
+    function playPickupSound(isCrash = false) {
+      if (!sfxEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = isCrash ? 'square' : 'sine';
+        osc.frequency.setValueAtTime(isCrash ? 140 : 520, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(isCrash ? 38 : 1040, audioCtx.currentTime + 0.22);
+        gain.gain.setValueAtTime(0.09, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.24);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.25);
+      } catch (e) {}
+    }
+
+    function stopEngineSound() {
+      if (engineOsc) {
+        try { engineOsc.stop(); } catch (e) {}
+        engineOsc = null;
+        engineGain = null;
+      }
+    }
+
+    function toggleGameAudio() {
+      sfxEnabled = !sfxEnabled;
+      const btn = document.getElementById('audio-toggle-btn');
+      if (sfxEnabled) {
+        btn.innerHTML = '<i class="fa-solid fa-volume-high"></i><span class="hidden sm:inline">SFX ON</span>';
+        initGameAudio();
+      } else {
+        btn.innerHTML = '<i class="fa-solid fa-volume-xmark text-neonRed"></i><span class="hidden sm:inline text-neonRed">MUTED</span>';
+        stopEngineSound();
+      }
+    }
+
+    // =========================================================================
+    // 8. FULL PLAYABLE 3D WEBGL ARCADE RACING ENGINE
+    // =========================================================================
+    let activeGame = null;
+    let gameRunning = false;
+    let gamePaused = false;
+    let gameAnimId = null;
+
+    // Three.js Game Scene Objects
+    let gScene, gCamera, gRenderer;
+    let playerMesh, roadLines = [], sidePillars = [], trafficCars = [], nitroOrbs = [];
+    let flameLeft, flameRight;
+
+    // Physics & Telemetry State
+    const controls = { left: false, right: false, gas: false, brake: false, nitro: false };
+    let playerX = 0;
+    let speed = 0;
+    let nitroFuel = 100;
+    let score = 0;
+    let distanceKm = 0;
+    let peakSpeedReached = 0;
+    let spawnTimer = 0;
+
+    function launchFeaturedGame() {
+      const flagship = gamesList.find(g => g.playable) || gamesList[0];
+      if (flagship) launchGame(flagship.id);
+    }
+
+    function launchGame(gameId, autoFullscreen = false) {
+      const game = gamesList.find(g => g.id === gameId);
+      if (!game) return;
+      if (!game.playable) {
+        showToast(`${game.title} is Coming Soon! Try any Playable 3D title.`, 'info');
+        return;
+      }
+
+      activeGame = game;
+
+      // Record Recently Played & Increment Platform Plays
+      recentlyPlayed = [game.id, ...recentlyPlayed.filter(id => id !== game.id)].slice(0, 8);
+      totalPlatformPlays++;
+      savePlatformState();
+      renderAllSections();
+
+      // Open Modal & Populate Headers
+      const modal = document.getElementById('game-player-modal');
+      modal.classList.remove('hidden');
+      document.getElementById('player-game-title').textContent = game.title;
+      document.getElementById('hud-track-name').textContent = game.title.toUpperCase();
+      document.getElementById('instruction-game-desc').textContent = `${game.description} — ${game.instructions}`;
+      document.getElementById('game-gameover-overlay').classList.add('hidden');
+      document.getElementById('game-instructions-overlay').classList.add('hidden');
+
+      if (autoFullscreen) {
+        togglePlayerFullscreen();
+      }
+
+      // Show Smooth Animated Loading Screen
+      const loadingScreen = document.getElementById('game-loading-screen');
+      const progressBar = document.getElementById('loading-progress-bar');
+      const percentText = document.getElementById('loading-percent');
+      document.getElementById('loading-game-name').textContent = `LOADING ${game.title.toUpperCase()}`;
+
+      loadingScreen.classList.remove('hidden');
+      let progress = 0;
+      const loadInterval = setInterval(() => {
+        progress += Math.floor(Math.random() * 22) + 14;
+        if (progress >= 100) {
+          progress = 100;
+          progressBar.style.width = '100%';
+          percentText.textContent = '100%';
+          clearInterval(loadInterval);
+          setTimeout(() => {
+            loadingScreen.classList.add('hidden');
+            start3DRacingEngine(game);
+          }, 220);
+        } else {
+          progressBar.style.width = `${progress}%`;
+          percentText.textContent = `${progress}%`;
+        }
+      }, 95);
+    }
+
+    function buildPlayerVehicleMesh(game) {
+      const group = new THREE.Group();
+      const primaryColor = new THREE.Color(game.accentColor || '#00f3ff');
+
+      if (game.vehicleType === 'superbike') {
+        // Sleek 3D Superbike Model with Lean Pivot
+        const bodyGeo = new THREE.BoxGeometry(0.55, 0.65, 2.2);
+        const bodyMat = new THREE.MeshStandardMaterial({ color: 0x10121e, metalness: 0.85, roughness: 0.2 });
+        const body = new THREE.Mesh(bodyGeo, bodyMat);
+        body.position.y = 0.58;
+        group.add(body);
+
+        const fairingGeo = new THREE.BoxGeometry(0.62, 0.45, 1.1);
+        const fairingMat = new THREE.MeshStandardMaterial({ color: primaryColor, emissive: primaryColor, emissiveIntensity: 0.35 });
+        const fairing = new THREE.Mesh(fairingGeo, fairingMat);
+        fairing.position.set(0, 0.72, -0.45);
+        group.add(fairing);
+
+        // Rider Helmet
+        const helmet = new THREE.Mesh(
+          new THREE.SphereGeometry(0.24, 16, 16),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: primaryColor, emissiveIntensity: 0.25 })
+        );
+        helmet.position.set(0, 1.18, -0.15);
+        group.add(helmet);
+
+        // Front & Rear Tires
+        const tireGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.22, 18);
+        tireGeo.rotateZ(Math.PI / 2);
+        const tireMat = new THREE.MeshStandardMaterial({ color: 0x08080c });
+        const fTire = new THREE.Mesh(tireGeo, tireMat);
+        fTire.position.set(0, 0.36, -0.95);
+        const rTire = new THREE.Mesh(tireGeo, tireMat);
+        rTire.position.set(0, 0.36, 0.95);
+        group.add(fTire, rTire);
+
+        // Single Center Nitro Exhaust Flame
+        const flameGeo = new THREE.ConeGeometry(0.18, 0.9, 12);
+        flameGeo.rotateX(Math.PI / 2);
+        const flameMat = new THREE.MeshBasicMaterial({ color: 0x00f3ff });
+        flameLeft = new THREE.Mesh(flameGeo, flameMat);
+        flameLeft.position.set(0, 0.55, 1.45);
+        flameLeft.visible = false;
+        flameRight = flameLeft.clone();
+        group.add(flameLeft);
+      } else {
+        // 3D Supercar / Formula / Muscle Model
+        const width = game.vehicleType === 'formula' ? 1.65 : 1.78;
+        const bodyGeo = new THREE.BoxGeometry(width, 0.52, 3.6);
+        const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0d0f1a, metalness: 0.85, roughness: 0.2 });
+        const body = new THREE.Mesh(bodyGeo, bodyMat);
+        body.position.y = 0.48;
+        group.add(body);
+
+        // Neon Accent Trim
+        const trimGeo = new THREE.BoxGeometry(width + 0.05, 0.12, 3.65);
+        const trimMat = new THREE.MeshBasicMaterial({ color: primaryColor });
+        const trim = new THREE.Mesh(trimGeo, trimMat);
+        trim.position.y = 0.34;
+        group.add(trim);
+
+        // Canopy / Cockpit
+        const cabinGeo = new THREE.BoxGeometry(width * 0.72, 0.42, 1.65);
+        const cabinMat = new THREE.MeshStandardMaterial({ color: primaryColor, emissive: primaryColor, emissiveIntensity: 0.3, roughness: 0.1 });
+        const cabin = new THREE.Mesh(cabinGeo, cabinMat);
+        cabin.position.set(0, 0.88, 0.15);
+        group.add(cabin);
+
+        // Rear Spoiler Wing
+        const wing = new THREE.Mesh(
+          new THREE.BoxGeometry(width + 0.15, 0.08, 0.32),
+          new THREE.MeshBasicMaterial({ color: 0xff003c })
+        );
+        wing.position.set(0, 1.02, 1.62);
+        group.add(wing);
+
+        // Taillights
+        const tailMat = new THREE.MeshBasicMaterial({ color: 0xff003c });
+        const tailL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.12, 0.08), tailMat);
+        tailL.position.set(-0.55, 0.56, 1.82);
+        const tailR = tailL.clone();
+        tailR.position.x = 0.55;
+        group.add(tailL, tailR);
+
+        // Twin Nitro Exhaust Flames
+        const flameGeo = new THREE.ConeGeometry(0.16, 1.1, 12);
+        flameGeo.rotateX(Math.PI / 2);
+        const flameMat = new THREE.MeshBasicMaterial({ color: 0x00f3ff });
+        flameLeft = new THREE.Mesh(flameGeo, flameMat);
+        flameLeft.position.set(-0.45, 0.42, 2.25);
+        flameLeft.visible = false;
+        flameRight = flameLeft.clone();
+        flameRight.position.x = 0.45;
+        group.add(flameLeft, flameRight);
+      }
+
+      return group;
+    }
+
+    function start3DRacingEngine(game) {
+      const canvas = document.getElementById('game-3d-canvas');
+      const container = document.getElementById('player-viewport-container');
+
+      // Reset Telemetry
+      playerX = 0;
+      speed = 90; // Rolling start
+      nitroFuel = 100;
+      score = 0;
+      distanceKm = 0;
+      peakSpeedReached = 0;
+      spawnTimer = 0;
+      trafficCars = [];
+      nitroOrbs = [];
+      roadLines = [];
+      sidePillars = [];
+      controls.gas = true; // Auto-cruise assist so mobile & desktop feel immediately responsive
+
+      // Configure Environment Colors by Theme
+      const themeConfigs = {
+        neon_city: { sky: 0x050508, fog: 0x050508, road: 0x0d0f18, stripe: 0x00f3ff, pillar: 0xbc13fe },
+        sunset_coast: { sky: 0x1a0818, fog: 0x1a0818, road: 0x12101a, stripe: 0xff003c, pillar: 0xff7b00 },
+        alpine_midnight: { sky: 0x060a14, fog: 0x060a14, road: 0x0c111d, stripe: 0xbc13fe, pillar: 0x00f3ff },
+        gp_circuit: { sky: 0x080a10, fog: 0x080a10, road: 0x14161f, stripe: 0xffffff, pillar: 0xff003c }
+      };
+      const cfg = themeConfigs[game.theme] || themeConfigs.neon_city;
+
+      gScene = new THREE.Scene();
+      gScene.background = new THREE.Color(cfg.sky);
+      gScene.fog = new THREE.FogExp2(cfg.fog, 0.016);
+
+      gCamera = new THREE.PerspectiveCamera(62, container.clientWidth / container.clientHeight, 0.1, 160);
+      gCamera.position.set(0, 3.4, 7.2);
+      gCamera.lookAt(0, 1.0, -10);
+
+      if (!gRenderer) {
+        gRenderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      }
+      gRenderer.setSize(container.clientWidth, container.clientHeight);
+      gRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      // Lighting
+      const ambient = new THREE.AmbientLight(0xffffff, 0.65);
+      gScene.add(ambient);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+      dirLight.position.set(5, 12, 8);
+      gScene.add(dirLight);
+
+      const underGlow = new THREE.PointLight(new THREE.Color(game.accentColor || '#00f3ff'), 2.5, 12);
+      underGlow.position.set(0, 1.5, 0);
+      gScene.add(underGlow);
+
+      // 4-Lane Highway Asphalt Mesh
+      const roadGeo = new THREE.PlaneGeometry(14, 240);
+      const roadMat = new THREE.MeshStandardMaterial({ color: cfg.road, roughness: 0.75 });
+      const road = new THREE.Mesh(roadGeo, roadMat);
+      road.rotation.x = -Math.PI / 2;
+      road.position.z = -90;
+      gScene.add(road);
+
+      // Neon Guardrails
+      const railGeo = new THREE.BoxGeometry(0.3, 0.8, 240);
+      const railMat = new THREE.MeshBasicMaterial({ color: cfg.stripe });
+      const leftRail = new THREE.Mesh(railGeo, railMat);
+      leftRail.position.set(-7.15, 0.4, -90);
+      const rightRail = new THREE.Mesh(railGeo, railMat);
+      rightRail.position.set(7.15, 0.4, -90);
+      gScene.add(leftRail, rightRail);
+
+      // Animated Lane Divider Dashes & Roadside Light Pillars
+      const dashGeo = new THREE.PlaneGeometry(0.18, 3.2);
+      const dashMat = new THREE.MeshBasicMaterial({ color: cfg.stripe });
+      const pillarGeo = new THREE.BoxGeometry(0.35, 5.5, 0.35);
+      const pillarMat = new THREE.MeshBasicMaterial({ color: cfg.pillar });
+
+      for (let i = 0; i < 20; i++) {
+        const zPos = 10 - i * 10;
+        [-2.3, 2.3].forEach(xPos => {
+          const dash = new THREE.Mesh(dashGeo, dashMat);
+          dash.rotation.x = -Math.PI / 2;
+          dash.position.set(xPos, 0.02, zPos);
+          gScene.add(dash);
+          roadLines.push(dash);
+        });
+
+        const pL = new THREE.Mesh(pillarGeo, pillarMat);
+        pL.position.set(-8.6, 2.75, zPos);
+        const pR = new THREE.Mesh(pillarGeo, pillarMat);
+        pR.position.set(8.6, 2.75, zPos);
+        gScene.add(pL, pR);
+        sidePillars.push(pL, pR);
+      }
+
+      // Build Player Vehicle
+      playerMesh = buildPlayerVehicleMesh(game);
+      gScene.add(playerMesh);
+
+      initGameAudio();
+      gameRunning = true;
+      gamePaused = false;
+      lastFrameTime = performance.now();
+      if (gameAnimId) cancelAnimationFrame(gameAnimId);
+      gameLoop(lastFrameTime);
+    }
+
+    function spawnTrafficOrOrb() {
+      const lanes = [-4.6, -1.55, 1.55, 4.6];
+      const laneX = lanes[Math.floor(Math.random() * lanes.length)];
+
+      // 30% chance to spawn Nitro Recharge Orb, 70% Rival Traffic Car
+      if (Math.random() < 0.3) {
+        const orbGeo = new THREE.OctahedronGeometry(0.65, 0);
+        const orbMat = new THREE.MeshBasicMaterial({ color: 0x00f3ff, wireframe: false });
+        const orb = new THREE.Mesh(orbGeo, orbMat);
+        orb.position.set(laneX, 0.9, -135);
+        gScene.add(orb);
+        nitroOrbs.push(orb);
+      } else {
+        const rivalGroup = new THREE.Group();
+        const colors = [0xff003c, 0xbc13fe, 0xffaa00, 0x22d3ee];
+        const col = colors[Math.floor(Math.random() * colors.length)];
+
+        const box = new THREE.Mesh(
+          new THREE.BoxGeometry(1.75, 0.85, 3.5),
+          new THREE.MeshStandardMaterial({ color: 0x161824, metalness: 0.6, roughness: 0.3 })
+        );
+        box.position.y = 0.55;
+        rivalGroup.add(box);
+
+        const stripe = new THREE.Mesh(
+          new THREE.BoxGeometry(1.8, 0.16, 3.55),
+          new THREE.MeshBasicMaterial({ color: col })
+        );
+        stripe.position.y = 0.55;
+        rivalGroup.add(stripe);
+
+        rivalGroup.position.set(laneX, 0, -135);
+        rivalGroup.userData = { speedOffset: 45 + Math.random() * 55 };
+        gScene.add(rivalGroup);
+        trafficCars.push(rivalGroup);
+      }
+    }
+
+    let lastFrameTime = 0;
+    function gameLoop(now) {
+      if (!gameRunning) return;
+      gameAnimId = requestAnimationFrame(gameLoop);
+
+      const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+      lastFrameTime = now;
+
+      if (gamePaused || !activeGame) return;
+
+      const maxTopSpeed = activeGame.topSpeed || 360;
+      const isNitroActive = controls.nitro && nitroFuel > 2 && speed > 80;
+
+      // Acceleration & Braking Physics
+      if (isNitroActive) {
+        speed += 195 * dt;
+        nitroFuel = Math.max(0, nitroFuel - 28 * dt);
+        if (flameLeft) flameLeft.visible = true;
+        if (flameRight) flameRight.visible = true;
+        gCamera.fov = THREE.MathUtils.lerp(gCamera.fov, 74, 0.12);
+      } else {
+        if (flameLeft) flameLeft.visible = false;
+        if (flameRight) flameRight.visible = false;
+        gCamera.fov = THREE.MathUtils.lerp(gCamera.fov, 62, 0.1);
+        nitroFuel = Math.min(100, nitroFuel + 6 * dt);
+
+        if (controls.brake) {
+          speed = Math.max(40, speed - 220 * dt);
+        } else if (controls.gas) {
+          const cruiseLimit = maxTopSpeed * 0.84;
+          if (speed < cruiseLimit) {
+            speed += 110 * dt;
+          } else {
+            speed = THREE.MathUtils.lerp(speed, cruiseLimit, 0.05);
+          }
+        } else {
+          speed = Math.max(60, speed - 45 * dt);
+        }
+      }
+
+      speed = Math.min(speed, maxTopSpeed);
+      if (speed > peakSpeedReached) peakSpeedReached = Math.round(speed);
+      gCamera.updateProjectionMatrix();
+
+      // Lateral Steering & Vehicle Tilt / Superbike Lean
+      const steerAgility = activeGame.vehicleType === 'superbike' ? 13.5 : activeGame.vehicleType === 'formula' ? 12.8 : 11.2;
+      let targetTilt = 0;
+      if (controls.left) {
+        playerX -= steerAgility * dt;
+        targetTilt = activeGame.vehicleType === 'superbike' ? 0.42 : 0.12;
+      }
+      if (controls.right) {
+        playerX += steerAgility * dt;
+        targetTilt = activeGame.vehicleType === 'superbike' ? -0.42 : -0.12;
+      }
+      playerX = THREE.MathUtils.clamp(playerX, -5.6, 5.6);
+
+      if (playerMesh) {
+        playerMesh.position.x = playerX;
+        playerMesh.rotation.z = THREE.MathUtils.lerp(playerMesh.rotation.z, targetTilt, 0.18);
+        playerMesh.rotation.y = THREE.MathUtils.lerp(playerMesh.rotation.y, targetTilt * 0.35, 0.18);
+      }
+
+      // Camera smooth follow
+      gCamera.position.x = THREE.MathUtils.lerp(gCamera.position.x, playerX * 0.65, 0.12);
+
+      // World Scroll Velocity
+      const worldZSpeed = (speed / 3.6) * 1.45;
+      roadLines.forEach(dash => {
+        dash.position.z += worldZSpeed * dt;
+        if (dash.position.z > 15) dash.position.z -= 200;
+      });
+      sidePillars.forEach(p => {
+        p.position.z += worldZSpeed * dt;
+        if (p.position.z > 15) p.position.z -= 200;
+      });
+
+      // Spawn Traffic & Nitro Orbs
+      spawnTimer += dt * (speed / 160);
+      if (spawnTimer > 0.72) {
+        spawnTimer = 0;
+        spawnTrafficOrOrb();
+      }
+
+      // Move & Check Nitro Orbs
+      for (let i = nitroOrbs.length - 1; i >= 0; i--) {
+        const orb = nitroOrbs[i];
+        orb.position.z += worldZSpeed * dt;
+        orb.rotation.y += 4 * dt;
+
+        if (Math.abs(orb.position.z - 0) < 2.2 && Math.abs(orb.position.x - playerX) < 1.45) {
+          nitroFuel = Math.min(100, nitroFuel + 35);
+          score += 250;
+          playPickupSound(false);
+          gScene.remove(orb);
+          nitroOrbs.splice(i, 1);
+          continue;
+        }
+        if (orb.position.z > 14) {
+          gScene.remove(orb);
+          nitroOrbs.splice(i, 1);
+        }
+      }
+
+      // Move & Check Traffic Collisions
+      const hitWidth = activeGame.vehicleType === 'superbike' ? 1.15 : 1.48;
+      for (let i = trafficCars.length - 1; i >= 0; i--) {
+        const car = trafficCars[i];
+        const relSpeed = ((speed - car.userData.speedOffset) / 3.6) * 1.45;
+        car.position.z += Math.max(12, relSpeed) * dt;
+
+        // Collision Detection
+        if (Math.abs(car.position.z - 0) < 2.9 && Math.abs(car.position.x - playerX) < hitWidth) {
+          playPickupSound(true);
+          handleRaceComplete();
+          return;
+        }
+
+        // Near-Miss / Overtake Bonus
+        if (car.position.z > 14) {
+          score += isNitroActive ? 150 : 75;
+          gScene.remove(car);
+          trafficCars.splice(i, 1);
+        }
+      }
+
+      // Update Distance, Score & HUD
+      distanceKm += (speed / 3600) * dt * 12;
+      score += Math.round((speed * dt) * (isNitroActive ? 2.2 : 1));
+      updateEngineSound(speed / maxTopSpeed, isNitroActive);
+
+      document.getElementById('hud-speed').textContent = Math.round(speed);
+      document.getElementById('hud-score').textContent = score.toLocaleString();
+      document.getElementById('hud-distance').textContent = distanceKm.toFixed(1);
+      document.getElementById('hud-nitro-bar').style.width = `${nitroFuel}%`;
+      document.getElementById('hud-nitro-bar-mobile').style.width = `${nitroFuel}%`;
+
+      const gear = Math.min(6, Math.max(1, Math.ceil((speed / maxTopSpeed) * 6)));
+      document.getElementById('hud-gear').textContent = `GEAR ${gear}`;
+
+      gRenderer.render(gScene, gCamera);
+    }
+
+    function handleRaceComplete() {
+      gameRunning = false;
+      stopEngineSound();
+
+      document.getElementById('end-score').textContent = score.toLocaleString();
+      document.getElementById('end-speed').textContent = `${peakSpeedReached} KM/H`;
+      document.getElementById('end-distance').textContent = `${distanceKm.toFixed(1)} km`;
+      document.getElementById('game-gameover-overlay').classList.remove('hidden');
+
+      // Save Session to Gaming History
+      if (activeGame) {
+        gamingHistory.unshift({
+          gameTitle: activeGame.title,
+          score,
+          topSpeed: peakSpeedReached,
+          distance: distanceKm.toFixed(1),
+          date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+        gamingHistory = gamingHistory.slice(0, 15);
+        savePlatformState();
+      }
+    }
+
+    function restartCurrentGame() {
+      document.getElementById('game-gameover-overlay').classList.add('hidden');
+      if (activeGame) start3DRacingEngine(activeGame);
+    }
+
+    function closeGamePlayer() {
+      gameRunning = false;
+      stopEngineSound();
+      if (gameAnimId) cancelAnimationFrame(gameAnimId);
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+      document.getElementById('game-player-modal').classList.add('hidden');
+    }
+
+    function toggleInstructionsOverlay() {
+      const overlay = document.getElementById('game-instructions-overlay');
+      const isHidden = overlay.classList.contains('hidden');
+      if (isHidden) {
+        overlay.classList.remove('hidden');
+        gamePaused = true;
+      } else {
+        overlay.classList.add('hidden');
+        gamePaused = false;
+        lastFrameTime = performance.now();
+      }
+    }
+
+    function togglePlayerFullscreen() {
+      const modal = document.getElementById('game-player-modal');
+      if (!document.fullscreenElement) {
+        modal.requestFullscreen().catch(() => {
+          showToast('Expanded theater mode active', 'info');
+        });
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // Resize Game Canvas dynamically
+    window.addEventListener('resize', () => {
+      const container = document.getElementById('player-viewport-container');
+      if (gRenderer && gCamera && container && !document.getElementById('game-player-modal').classList.contains('hidden')) {
+        gCamera.aspect = container.clientWidth / container.clientHeight;
+        gCamera.updateProjectionMatrix();
+        gRenderer.setSize(container.clientWidth, container.clientHeight);
+      }
+    });
+
+    // Keyboard & Touch Control Bindings
+    function bindControls() {
+      window.addEventListener('keydown', (e) => {
+        if (!gameRunning) return;
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+          e.preventDefault();
+        }
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') controls.left = true;
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') controls.right = true;
+        if (e.code === 'ArrowUp' || e.code === 'KeyW') controls.gas = true;
+        if (e.code === 'ArrowDown' || e.code === 'KeyS') controls.brake = true;
+        if (e.code === 'Space' || e.code === 'ShiftLeft') controls.nitro = true;
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') controls.left = false;
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') controls.right = false;
+        if (e.code === 'ArrowDown' || e.code === 'KeyS') controls.brake = false;
+        if (e.code === 'Space' || e.code === 'ShiftLeft') controls.nitro = false;
+      });
+
+      const bindTouchBtn = (id, key) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const start = (e) => {
+          e.preventDefault();
+          controls[key] = true;
+          el.classList.add('active');
+        };
+        const end = (e) => {
+          e.preventDefault();
+          controls[key] = false;
+          el.classList.remove('active');
+        };
+        el.addEventListener('touchstart', start, { passive: false });
+        el.addEventListener('touchend', end, { passive: false });
+        el.addEventListener('mousedown', start);
+        el.addEventListener('mouseup', end);
+        el.addEventListener('mouseleave', end);
+      };
+
+      bindTouchBtn('touch-left', 'left');
+      bindTouchBtn('touch-right', 'right');
+      bindTouchBtn('touch-nitro', 'nitro');
+      bindTouchBtn('touch-brake', 'brake');
+      bindTouchBtn('touch-gas', 'gas');
+    }
+
+    // =========================================================================
+    // 9. USER DASHBOARD & AUTHENTICATION SYSTEM
+    // =========================================================================
+    function openUserModal() {
+      document.getElementById('user-modal').classList.remove('hidden');
+      updateUserModalUI();
+    }
+
+    function closeUserModal() {
+      document.getElementById('user-modal').classList.add('hidden');
+    }
+
+    function updateUserModalUI() {
+      const authView = document.getElementById('user-auth-view');
+      const dashView = document.getElementById('user-dashboard-view');
+      const navName = document.getElementById('nav-username');
+
+      if (!currentUser) {
+        authView.classList.remove('hidden');
+        dashView.classList.add('hidden');
+        navName.textContent = 'Racer Login';
+        return;
+      }
+
+      authView.classList.add('hidden');
+      dashView.classList.remove('hidden');
+      navName.textContent = currentUser.name;
+
+      document.getElementById('dash-username').textContent = currentUser.name;
+      document.getElementById('dash-email').textContent = currentUser.email;
+      document.getElementById('dash-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+
+      const totalRaces = gamingHistory.length;
+      const highScore = gamingHistory.reduce((max, h) => Math.max(max, h.score), 0);
+      const totalDist = gamingHistory.reduce((sum, h) => sum + parseFloat(h.distance || 0), 0);
+
+      document.getElementById('dash-stat-races').textContent = totalRaces;
+      document.getElementById('dash-stat-score').textContent = highScore.toLocaleString();
+      document.getElementById('dash-stat-favs').textContent = userFavorites.length;
+      document.getElementById('dash-stat-dist').textContent = `${totalDist.toFixed(1)} km`;
+      document.getElementById('dash-rank').textContent = totalRaces >= 10 ? 'APEX LEGEND' : totalRaces >= 3 ? 'PRO RACER' : 'STREET ROOKIE';
+
+      // Render Favorites
+      const favContainer = document.getElementById('dash-favorites-list');
+      const favGames = userFavorites.map(id => gamesList.find(g => g.id === id)).filter(Boolean);
+      favContainer.innerHTML = favGames.length
+        ? favGames.map(g => `
+            <div class="p-3 rounded-xl bg-obsidian border border-white/10 flex items-center justify-between gap-2">
+              <span class="font-rajdhani font-bold text-sm text-white truncate">${g.title}</span>
+              ${g.playable ? `<button onclick="closeUserModal();launchGame('${g.id}')" class="px-3 py-1 rounded-lg bg-neonBlue text-void font-orbitron font-bold text-[10px] uppercase shrink-0">Play</button>` : '<span class="text-[10px] text-amber-400 font-orbitron">SOON</span>'}
+            </div>
+          `).join('')
+        : '<p class="text-xs text-gray-500">No favorite games saved yet. Click the heart icon on any game card!</p>';
+
+      // Render Gaming History
+      const histContainer = document.getElementById('dash-history-list');
+      histContainer.innerHTML = gamingHistory.length
+        ? gamingHistory.map(h => `
+            <div class="p-3 rounded-xl bg-obsidian border border-white/10 flex items-center justify-between text-xs">
+              <div>
+                <div class="font-bold text-white">${h.gameTitle}</div>
+                <div class="text-gray-400 font-rajdhani">${h.distance} km • ${h.topSpeed} KM/H • ${h.date}</div>
+              </div>
+              <div class="font-orbitron font-bold text-neonBlue">${h.score.toLocaleString()} PTS</div>
+            </div>
+          `).join('')
+        : '<p class="text-xs text-gray-500">Complete a 3D race to log your telemetry history here!</p>';
+    }
+
+    function handleUserLogin(e) {
+      e.preventDefault();
+      const emailInput = document.getElementById('login-email').value.trim();
+      const displayName = emailInput.includes('@') ? emailInput.split('@')[0] : emailInput;
+      currentUser = { name: displayName, email: emailInput };
+      savePlatformState();
+      updateUserModalUI();
+      showToast(`Welcome back, ${currentUser.name}!`, 'success');
+    }
+
+    function handleUserRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      currentUser = { name, email };
+      registeredUsers.unshift({ name, email, rank: 'ROOKIE', races: 0 });
+      savePlatformState();
+      updateUserModalUI();
+      showToast(`Racer License issued to ${name}!`, 'success');
+    }
+
+    function handleUserLogout() {
+      currentUser = null;
+      savePlatformState();
+      updateUserModalUI();
+      showToast('Logged out of Racer Profile', 'info');
+    }
+
+    // =========================================================================
+    // 10. SECURE ADMIN CONTROL PANEL SYSTEM
+    // =========================================================================
+    let adminUnlocked = false;
+
+    function openAdminModal() {
+      document.getElementById('admin-modal').classList.remove('hidden');
+      if (adminUnlocked) {
+        renderAdminDashboard();
+      }
+    }
+
+    function closeAdminModal() {
+      document.getElementById('admin-modal').classList.add('hidden');
+    }
+
+    function verifyAdminPin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('admin-pin-input').value.trim();
+      if (pin === '2026' || pin === 'admin') {
+        unlockAdminDemo();
+      } else {
+        showToast('Invalid Admin PIN. Use Demo PIN: 2026', 'error');
+      }
+    }
+
+    function unlockAdminDemo() {
+      adminUnlocked = true;
+      document.getElementById('admin-login-gate').classList.add('hidden');
+      document.getElementById('admin-dashboard-content').classList.remove('hidden');
+      renderAdminDashboard();
+      showToast('Admin Command Center Unlocked', 'success');
+    }
+
+    function switchAdminTab(tab) {
+      ['games', 'add', 'stats'].forEach(t => {
+        document.getElementById(`admin-panel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`admin-tab-${t}`);
+        btn.className = t === tab
+          ? 'px-4 py-2 rounded-xl bg-neonPurple text-void font-orbitron font-bold text-xs uppercase'
+          : 'px-4 py-2 rounded-xl bg-white/10 text-white font-orbitron font-bold text-xs uppercase';
+      });
+      if (tab === 'stats') renderAdminStats();
+    }
+
+    function renderAdminDashboard() {
+      document.getElementById('admin-total-games-label').textContent = `${gamesList.length} Total Games`;
+      const tbody = document.getElementById('admin-games-tbody');
+      tbody.innerHTML = gamesList.map(g => `
+        <tr class="hover:bg-white/5 transition-colors">
+          <td class="p-3.5 font-bold text-white">${g.title}</td>
+          <td class="p-3.5 uppercase font-rajdhani text-xs text-neonBlue">${g.category}</td>
+          <td class="p-3.5 text-xs text-gray-300 capitalize">${g.vehicleType} • ${g.topSpeed} KM/H</td>
+          <td class="p-3.5">
+            <span class="px-2 py-0.5 rounded text-[10px] font-orbitron uppercase ${g.playable ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
+              ${g.playable ? 'Playable' : 'Coming Soon'}
+            </span>
+          </td>
+          <td class="p-3.5 text-right space-x-2">
+            <button onclick="editAdminGame('${g.id}')" class="px-2.5 py-1 rounded bg-neonBlue/20 text-neonBlue hover:bg-neonBlue hover:text-void text-xs font-bold transition-colors">
+              Edit
+            </button>
+            <button onclick="deleteAdminGame('${g.id}')" class="px-2.5 py-1 rounded bg-neonRed/20 text-neonRed hover:bg-neonRed hover:text-white text-xs font-bold transition-colors">
+              Remove
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function editAdminGame(id) {
+      const game = gamesList.find(g => g.id === id);
+      if (!game) return;
+      document.getElementById('admin-edit-id').value = game.id;
+      document.getElementById('admin-form-heading').textContent = `Edit Game: ${game.title}`;
+      document.getElementById('admin-game-title').value = game.title;
+      document.getElementById('admin-game-cat').value = game.category;
+      document.getElementById('admin-game-vehicle').value = game.vehicleType;
+      document.getElementById('admin-game-theme').value = game.theme;
+      document.getElementById('admin-game-speed').value = game.topSpeed;
+      document.getElementById('admin-game-status').value = game.playable ? 'playable' : 'coming_soon';
+      document.getElementById('admin-game-thumb').value = game.thumbUrl || '';
+      document.getElementById('admin-game-desc').value = game.description;
+      switchAdminTab('add');
+    }
+
+    function resetAdminForm() {
+      document.getElementById('admin-edit-id').value = '';
+      document.getElementById('admin-form-heading').textContent = 'Add New 3D Racing Game';
+      document.getElementById('admin-game-title').value = '';
+      document.getElementById('admin-game-thumb').value = '';
+      document.getElementById('admin-game-desc').value = '';
+    }
+
+    function handleAdminSaveGame(e) {
+      e.preventDefault();
+      const editId = document.getElementById('admin-edit-id').value;
+      const title = document.getElementById('admin-game-title').value.trim();
+      const category = document.getElementById('admin-game-cat').value;
+      const vehicleType = document.getElementById('admin-game-vehicle').value;
+      const theme = document.getElementById('admin-game-theme').value;
+      const topSpeed = parseInt(document.getElementById('admin-game-speed').value, 10) || 350;
+      const playable = document.getElementById('admin-game-status').value === 'playable';
+      const thumbUrl = document.getElementById('admin-game-thumb').value.trim();
+      const description = document.getElementById('admin-game-desc').value.trim();
+
+      const accentColors = { asphalt: '#00f3ff', cars: '#bc13fe', bikes: '#ff003c' };
+
+      if (editId) {
+        const idx = gamesList.findIndex(g => g.id === editId);
+        if (idx > -1) {
+          gamesList[idx] = {
+            ...gamesList[idx],
+            title, category, vehicleType, theme, topSpeed, playable, thumbUrl, description,
+            accentColor: accentColors[category]
+          };
+          showToast(`Updated "${title}" successfully!`, 'success');
+        }
+      } else {
+        const newGame = {
+          id: 'custom-' + Date.now(),
+          title,
+          category,
+          vehicleType,
+          theme,
+          topSpeed,
+          accentColor: accentColors[category],
+          featured: true,
+          popular: 90,
+          isNew: true,
+          playable,
+          thumbUrl,
+          description,
+          instructions: 'Steer with A/D or Arrow keys, hold SPACE for Nitro Boost!'
+        };
+        gamesList.unshift(newGame);
+        showToast(`Published "${title}" to Rauhan Racing World!`, 'success');
+      }
+
+      savePlatformState();
+      resetAdminForm();
+      renderAllSections();
+      renderAdminDashboard();
+      switchAdminTab('games');
+    }
+
+    function deleteAdminGame(id) {
+      const target = gamesList.find(g => g.id === id);
+      gamesList = gamesList.filter(g => g.id !== id);
+      savePlatformState();
+      renderAllSections();
+      renderAdminDashboard();
+      showToast(`Removed "${target ? target.title : 'Game'}" from platform`, 'info');
+    }
+
+    function renderAdminStats() {
+      document.getElementById('admin-stat-plays').textContent = totalPlatformPlays.toLocaleString();
+      document.getElementById('admin-stat-users').textContent = registeredUsers.length;
+      document.getElementById('admin-stat-playable').textContent = gamesList.filter(g => g.playable).length;
+
+      document.getElementById('admin-users-list').innerHTML = registeredUsers.map(u => `
+        <div class="p-3.5 rounded-xl bg-obsidian border border-white/10 flex items-center justify-between">
+          <div>
+            <div class="font-bold text-sm text-white">${u.name}</div>
+            <div class="text-xs text-gray-400">${u.email}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-neonBlue/15 text-neonBlue font-orbitron text-[10px]">${u.rank}</span>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 11. INITIALIZE PLATFORM ON WINDOW LOAD
+    // =========================================================================
+    window.onload = function () {
+      loadPlatformState();
+      renderAllSections();
+      updateUserModalUI();
+      bindControls();
+      initHero3DScene();
+      animateHero3D(0);
+    };
+  </script>
+</body>
+</html>
